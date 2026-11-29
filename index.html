@@ -150,6 +150,8 @@
     sb.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
         currentUser = session.user;
+        // First sign-in: if the (Google/LinkedIn) name matches exactly one unclaimed seeded profile, link it
+        if (event === 'SIGNED_IN') { try { await sb.rpc('claim_profile_by_name'); } catch (e) {} }
         // Fetch existing profile
         const { data } = await sb.from('profiles').select('*').eq('auth_id', session.user.id).maybeSingle();
         if (data) {
