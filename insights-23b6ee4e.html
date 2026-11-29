@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Site pulse · designerswhobuild.co</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root{--bg:#F5F7FB;--card:#fff;--ink:#10192D;--mut:#6B7790;--line:#E6EAF2;--blue:#3169ED;--blue2:#DCE6FD;--org:#FF8140;--grn:#1FA971;--r:16px}
+  @media (prefers-color-scheme:dark){:root{--bg:#0C111C;--card:#151C2C;--ink:#EEF2FA;--mut:#8D99B3;--line:#243049;--blue2:#1F2E57}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Outfit',sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:22px;font-weight:800;letter-spacing:-.4px;margin:0}
+  .sub{font-size:12.5px;color:var(--mut);margin-top:2px}
+  .live{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 0 rgba(31,169,113,.6);animation:p 1.8s infinite}
+  @keyframes p{70%{box-shadow:0 0 0 9px rgba(31,169,113,0)}100%{box-shadow:0 0 0 0 rgba(31,169,113,0)}}
+  .tabs{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:14px}
+  .tabs button{border:0;background:none;color:var(--mut);font:600 13px 'Outfit',sans-serif;padding:7px 14px;border-radius:9px;cursor:pointer}
+  .tabs button.on{background:var(--blue);color:#fff}
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card h2{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:0 0 12px}
+  .kpi .n{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+  .kpi .l{font-size:13px;color:var(--mut);margin-top:4px}
+  .kpi .s{font-size:12px;color:var(--mut);margin-top:6px}
+  section{margin-top:22px}
+  section>h3{font-size:15px;font-weight:700;margin:0 0 10px}
+  .bar{height:10px;border-radius:6px;background:var(--blue2);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+  .split{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--line)}
+  .split i{display:block;height:100%}
+  .leg{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+  .leg b{font-weight:700}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);text-align:right;font-weight:600;padding:0 0 8px}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:9px 0;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+  td:first-child{max-width:0;width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:10px}
+  .sm{color:var(--mut);font-size:12px}
+  .chart{display:flex;align-items:flex-end;gap:4px;height:130px}
+  .chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .chart .c i{width:100%;max-width:26px;background:var(--blue);border-radius:5px 5px 0 0;min-height:2px}
+  .chart .c span{font-size:10px;color:var(--mut);margin-top:5px;white-space:nowrap}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .row:first-of-type{border-top:0}
+  .row b{font-variant-numeric:tabular-nums}
+  .empty{color:var(--mut);font-size:14px;padding:6px 0}
+  .note{background:var(--blue2);color:var(--ink);border-radius:12px;padding:11px 14px;font-size:13px;margin-bottom:14px;line-height:1.5}
+  .err{color:#D64545;font-size:14px}
+  footer{margin-top:26px;font-size:12px;color:var(--mut);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Site pulse</h1>
+      <div class="sub" id="gen">Loading…</div>
+    </div>
+    <div class="live"><span class="dot"></span><span><b id="liveNow">–</b> live now</span><span class="sm" id="liveSub"></span></div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button data-d="1">24 hours</button><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button>
+  </div>
+  <div class="note" id="note" style="display:none"></div>
+  <div id="app"></div>
+
+  <footer>
+    Anonymous counts only: no names, emails or IP addresses are recorded. Traffic tracking started when this page was created, so earlier visits aren't included.
+    This browser is excluded from the counts so your own visits don't inflate them.
+    Keep this link to yourself; it is not linked from anywhere and is hidden from search engines.
+  </footer>
+</div>
+
+<script>
+  // Don't count the owner's own browser in analytics
+  try { localStorage.setItem('dwb_owner', '1'); } catch (e) {}
+
+  const sb = supabase.createClient('https://lrhiwutrgypxulawjdri.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxyaGl3dXRyZ3lweHVsYXdqZHJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgyMzU3OTQsImV4cCI6MjA5MzgxMTc5NH0.UU8_L67xLHJXwmA-0Ju7NtWoUUgCLGpJKgICIILaDT4');
+  const $ = id => document.getElementById(id);
+  const fmt = n => (n == null ? '–' : Number(n).toLocaleString('en-IN'));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const PAGE = { home:'Home', trending:'Trending', feed:'All projects', contributors:'Community', profile:'Profiles', vision:'Our vision', joinus:'Join us', vibe:'Vibe pages', postdetail:'Build detail', privacy:'Privacy policy', helpful:'Thoughtfully built', welcome:'Welcome' };
+  const ACT = { menu_open:'Opened the hamburger menu', feedback_open:'Opened "Share feedback"', join_open:'Opened "Join us"', signin_open:'Opened the sign-in sheet', post_open:'Opened a build', feedback_submit:'Sent feedback' };
+  const RX = { teach_me:'Teach me', buy_this:'Buy this', use_this:'Use this' };
+  const SAT = { very_satisfied:'Very satisfied', satisfied:'Satisfied', neutral:'Neutral', dissatisfied:'Dissatisfied', very_dissatisfied:'Very dissatisfied' };
+  let days = 7;
+
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    days = +b.dataset.d; load();
+  });
+
+  function kpi(n, l, s) { return `<div class="card kpi"><div class="n">${fmt(n)}</div><div class="l">${l}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`; }
+  function rows(list, empty) { return list.length ? list.join('') : `<div class="empty">${empty}</div>`; }
+
+  function render(s) {
+    const t = s.traffic, c = s.content, m = s.members, f = s.feedback, j = s.join_requests;
+    const reg = t.registered_visitors, guest = t.guest_visitors, tv = reg + guest;
+    const maxDay = Math.max(1, ...s.daily.map(d => d.visitors));
+    const maxPage = Math.max(1, ...s.pages.map(p => p.views));
+    const when = days === 1 ? 'last 24 hours' : `last ${days} days`;
+    $('liveNow').textContent = fmt(s.live.now);
+    $('liveSub').textContent = s.live.signed_in ? `· ${s.live.signed_in} signed in` : '';
+    $('gen').textContent = `Updated ${new Date(s.generated_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'})} · refreshes every 15s · ${when}`;
+    const nt = $('note');
+    if (!t.all_time_visitors) { nt.style.display = 'block'; nt.textContent = 'No traffic recorded yet. Tracking is switched on, so numbers will appear as people visit the site. Content and member numbers below are already live.'; }
+    else if (t.first_event) { nt.style.display = 'block'; nt.textContent = `Tracking has been running since ${new Date(t.first_event).toLocaleDateString([], {day:'numeric', month:'short', year:'numeric'})}.`; }
+    else nt.style.display = 'none';
+
+    $('app').innerHTML = `
+    <div class="grid g4">
+      ${kpi(t.visitors, 'Visitors', `${fmt(t.returning_visitors)} returning`)}
+      ${kpi(t.sessions, 'Sessions', t.visitors ? `${(t.sessions / t.visitors).toFixed(1)} per visitor` : '')}
+      ${kpi(t.page_views, 'Page views', t.sessions ? `${(t.page_views / t.sessions).toFixed(1)} per session` : '')}
+      ${kpi(t.all_time_visitors, 'Visitors, all time', `${fmt(t.all_time_sessions)} sessions`)}
+    </div>
+
+    <section class="grid g2">
+      <div class="card">
+        <h2>Registered vs guests</h2>
+        ${tv ? `<div class="split"><i style="width:${pct(reg, tv)}%;background:var(--blue)"></i><i style="width:${pct(guest, tv)}%;background:var(--org)"></i></div>
+        <div class="leg"><span><i class="sw" style="background:var(--blue)"></i>Signed in <b>${fmt(reg)}</b> (${pct(reg, tv)}%)</span><span><i class="sw" style="background:var(--org)"></i>Guests <b>${fmt(guest)}</b> (${pct(guest, tv)}%)</span></div>` : '<div class="empty">No visitors yet</div>'}
+        <div class="sm" style="margin-top:12px">Signed in = visitor was logged in at any point in this period.</div>
+      </div>
+      <div class="card">
+        <h2>Visitors per day</h2>
+        <div class="chart">${s.daily.map(d => `<div class="c" title="${d.day}: ${d.visitors} visitors, ${d.views} views"><i style="height:${Math.max(2, d.visitors / maxDay * 100)}%"></i><span>${s.daily.length <= 14 ? new Date(d.day + 'T00:00').toLocaleDateString([], {day:'numeric', month:'short'}) : ''}</span></div>`).join('')}</div>
+      </div>
+    </section>
+
+    <section class="grid g2">
+      <div class="card">
+        <h2>Pages opened</h2>
+        <table><thead><tr><th>Page</th><th>Views</th><th>Visitors</th></tr></thead><tbody>
+        ${rows(s.pages.map(p => `<tr><td>${esc(PAGE[p.page] || p.page || 'Other')}<div class="bar" style="margin-top:6px"><i style="width:${p.views / maxPage * 100}%"></i></div></td><td>${fmt(p.views)}</td><td>${fmt(p.visitors)}</td></tr>`), '<tr><td colspan="3" class="empty">Nothing yet</td></tr>')}
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h2>Hamburger menu &amp; actions</h2>
+        ${rows(s.actions.map(a => `<div class="row"><span>${esc(ACT[a.event] || a.event)}</span><span><b>${fmt(a.count)}</b> <span class="sm">· ${fmt(a.visitors)} people</span></span></div>`), 'No actions yet')}
+        <div class="row"><span>Feedback submitted (total)</span><span><b>${fmt(f.total)}</b> <span class="sm">· ${fmt(f.in_window)} in ${when}</span></span></div>
+        <div class="row"><span>"Join us" requests (total)</span><span><b>${fmt(j.total)}</b> <span class="sm">· ${fmt(j.in_window)} in ${when}</span></span></div>
+      </div>
+    </section>
+
+    <section><h3>Content</h3>
+    <div class="grid g4">
+      ${kpi(c.posts, 'Builds posted', `${fmt(c.posts_in_window)} new in ${when}`)}
+      ${kpi(c.profiles, 'Profiles', `${fmt(c.profiles_with_posts)} with builds`)}
+      ${kpi(c.profiles_claimed, 'Claimed profiles', `${fmt(c.profiles_unclaimed)} still unclaimed`)}
+      ${kpi(c.post_views, 'Build views, total')}
+    </div></section>
+
+    <section class="grid g3">
+      <div class="card">
+        <h2>Engagement</h2>
+        <div class="row"><span>Total reactions</span><b>${fmt(c.reactions)}</b></div>
+        ${Object.entries(c.reactions_by_type || {}).map(([k, v]) => `<div class="row"><span class="sm">&nbsp;&nbsp;${esc(RX[k] || k)}</span><b>${fmt(v)}</b></div>`).join('')}
+        <div class="row"><span>Comments</span><b>${fmt(c.comments)}</b></div>
+        <div class="row"><span>New in ${when}</span><b>${fmt(c.reactions_in_window)} reactions · ${fmt(c.comments_in_window)} comments</b></div>
+      </div>
+      <div class="card">
+        <h2>Members</h2>
+        <div class="row"><span>Accounts created</span><b>${fmt(m.accounts)}</b></div>
+        <div class="row"><span>New in ${when}</span><b>${fmt(m.new_in_window)}</b></div>
+        ${Object.entries(m.by_provider || {}).map(([k, v]) => `<div class="row"><span class="sm">&nbsp;&nbsp;via ${esc(k === 'linkedin_oidc' ? 'LinkedIn' : k[0].toUpperCase() + k.slice(1))}</span><b>${fmt(v)}</b></div>`).join('')}
+      </div>
+      <div class="card">
+        <h2>Feedback</h2>
+        <div class="row"><span>Total received</span><b>${fmt(f.total)}</b></div>
+        ${Object.entries(f.by_satisfaction || {}).map(([k, v]) => `<div class="row"><span class="sm">&nbsp;&nbsp;${esc(SAT[k] || k)}</span><b>${fmt(v)}</b></div>`).join('')}
+        <div class="sm" style="margin-top:10px">Read the messages in the admin panel.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Builds, one by one</h2>
+      <table><thead><tr><th>Build</th><th>Views</th><th>Reactions</th><th>Comments</th></tr></thead><tbody>
+      ${rows(s.top_posts.map(p => `<tr><td>${esc(p.title)}<div class="sm">${esc(p.author || '')}</div></td><td>${fmt(p.views)}</td><td>${fmt(p.reactions)}</td><td>${fmt(p.comments)}</td></tr>`), '<tr><td colspan="4" class="empty">No builds</td></tr>')}
+      </tbody></table>
+    </section>
+
+    <section class="grid g2">
+      <div class="card"><h2>Devices</h2>${rows(s.devices.map(d => `<div class="row"><span>${esc(d.device[0].toUpperCase() + d.device.slice(1))}</span><b>${fmt(d.visitors)}</b></div>`), 'No data yet')}</div>
+      <div class="card"><h2>Where visitors come from</h2>${rows(s.referrers.map(r => `<div class="row"><span>${esc(r.source)}</span><b>${fmt(r.visitors)}</b></div>`), 'No data yet')}</div>
+    </section>`;
+  }
+
+  async function load() {
+    const { data, error } = await sb.rpc('admin_stats', { p_days: days });
+    if (error) { $('app').innerHTML = `<div class="card err">Couldn't load stats: ${esc(error.message)}</div>`; return; }
+    render(data);
+  }
+  load(); setInterval(load, 15000);
+</script>
+</body>
+</html>
