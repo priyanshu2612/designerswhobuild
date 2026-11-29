@@ -2231,7 +2231,15 @@
   /* Profile tab — make sticky nav white (removes grey rectangle at top) */
   body[data-tab="profile"] .sticky-nav { background: transparent; }
   body[data-tab="vision"] .bottom-nav,
+  body[data-tab="privacy"] .bottom-nav,
   body[data-tab="joinus"] .bottom-nav { display: none; }
+  .priv-wrap { padding:28px 24px 60px; font-family:'Outfit',sans-serif; color:#454C5F; }
+  .priv-wrap h1 { font-size:28px; font-weight:800; color:#10192D; letter-spacing:-0.5px; margin:0 0 6px; }
+  .priv-wrap .priv-date { font-size:13px; color:#8492A6; margin-bottom:22px; }
+  .priv-wrap h2 { font-size:17px; font-weight:700; color:#10192D; margin:26px 0 8px; letter-spacing:-0.2px; }
+  .priv-wrap p, .priv-wrap li { font-size:15px; line-height:1.65; margin:0 0 10px; }
+  .priv-wrap ul { margin:0 0 10px; padding-left:20px; }
+  .priv-wrap b { color:#10192D; font-weight:600; }
   .pv-social-row { display:flex; align-items:center; gap:8px; padding-bottom:4px; }
   .pv-social-btn { width:44px; height:44px; border-radius:50%; border:none; background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; text-decoration:none; flex-shrink:0; overflow:hidden; padding:0; }
   .pv-follow-btn { background:#3169ED; color:#fff; border:none; border-radius:20px; height:36px; padding:0 20px; font-family:'Outfit',sans-serif; font-size:14px; font-weight:600; cursor:pointer; }
@@ -2706,7 +2714,10 @@
       <a class="nav-menu-item accent" href="#" onclick="closeNavMenu();openJoinUsPage()">Join us!</a>
       <div style="flex:1;"></div>
       <div class="nav-menu-divider"></div>
-      <a class="nav-menu-item" href="admin.html" style="color:#999;font-size:13px;">Admin login</a>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 24px 18px;">
+        <a class="nav-menu-item" href="#" onclick="closeNavMenu();openPrivacyPage();return false;" style="padding:14px 0;font-size:13px;font-weight:500;color:#596378;letter-spacing:0;">Privacy policy</a>
+        <a class="nav-menu-item" href="admin.html" style="padding:14px 0;color:#999;font-size:13px;letter-spacing:0;">Admin login</a>
+      </div>
     </nav>
   </div>
 
@@ -4017,6 +4028,48 @@ Download now for free : pasteryapp.xyz</div>
     <div class="bottom-pad"></div>
   </div>
 
+  <!-- Privacy policy view -->
+  <div id="view-privacy" class="tab-view hidden">
+    <div class="priv-wrap">
+      <h1>Privacy policy</h1>
+      <div class="priv-date">Last updated: 29 November 2026</div>
+      <p>designerswhobuild.co is a community showcase for designers who build products. This page explains, in plain words, what we collect and why.</p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><b>When you sign in</b> with Google, LinkedIn or email: your name, email address and profile photo.</li>
+        <li><b>What you add</b>: profile details (role, company, experience, tools), builds you post, and your reactions and comments.</li>
+        <li><b>On your device</b>: small settings saved in your browser, such as your sound preference, which builds you have already viewed, and whether you have seen our welcome note. We do not use advertising or tracking cookies.</li>
+        <li><b>View counts</b>: when you watch a build, we add one to its view count. This is not tied to your identity.</li>
+      </ul>
+
+      <h2>Profiles and posts gathered from LinkedIn</h2>
+      <p>Many profiles and builds here were collected by hand from public LinkedIn posts, with the original author credited as "Sourced from LinkedIn". If that is you and you want something corrected or removed, tell us through <b>Menu → Share feedback</b> and we will act on it promptly.</p>
+
+      <h2>How we use it</h2>
+      <ul>
+        <li>To show your profile, your builds and community activity.</li>
+        <li>To let you sign in and keep your account secure.</li>
+        <li>To improve the site, for example by seeing which builds people find useful.</li>
+      </ul>
+      <p>We do <b>not</b> sell your data and we do not show ads.</p>
+
+      <h2>Who processes it</h2>
+      <p>Accounts and data are stored with Supabase. The site is hosted on GitHub Pages, and images and videos are served from our own hosting and ImageKit. Google and LinkedIn handle the sign-in step and tell us only the basic details above.</p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li>Edit your profile and posts any time from your profile page.</li>
+        <li>Ask us to delete your account and everything you posted via <b>Menu → Share feedback</b>.</li>
+        <li>Clear your browser data to remove the settings saved on your device.</li>
+      </ul>
+
+      <h2>Changes</h2>
+      <p>If this policy changes, the date above will change too.</p>
+    </div>
+    <div class="bottom-pad"></div>
+  </div>
+
   <!-- Contributors view -->
   <div id="view-contributors" class="tab-view hidden">
     <div class="inner-page-header">
@@ -4655,6 +4708,16 @@ Download now for free : pasteryapp.xyz</div>
       });
       btn.textContent = 'Submitted ✓'; btn.disabled = true;
     }
+  }
+
+  function openPrivacyPage() {
+    const currentTab = document.body.getAttribute('data-tab') || 'home';
+    if (currentTab !== 'privacy') _prevTab = currentTab;
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+    document.getElementById('view-privacy').classList.remove('hidden');
+    document.body.setAttribute('data-tab', 'privacy');
+    _showNavBack();
+    window.scrollTo(0, 0);
   }
 
   function openVisionPage() {
