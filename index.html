@@ -56,6 +56,7 @@
   }
 
   function openAuthModal(msg) {
+    document.getElementById('authModal').classList.remove('claim-mode');
     const sub = document.getElementById('authSubtext');
     if (sub) sub.textContent = msg || 'Discover & share builds by designers.';
     // Always open in sign-in mode
@@ -64,6 +65,7 @@
   }
   function closeAuthModal() {
     document.getElementById('authModal').classList.remove('open');
+    document.getElementById('authModal').classList.remove('claim-mode');
   }
   function showAuthMsg(text, type) {
     const el = document.getElementById('authMsg');
@@ -174,7 +176,10 @@
         }
         updateAuthUI(true);
         closeAuthModal();
-        if (event === 'SIGNED_IN') checkProfileComplete();
+        if (event === 'SIGNED_IN') {
+          let _ct = null; try { _ct = localStorage.getItem(CLAIM_KEY); } catch (e) {}
+          if (_ct) setTimeout(() => runClaim(_ct, false), 500); else checkProfileComplete();
+        }
         // Re-render the currently visible tab now that auth + profile are ready
         // (covers: refresh on feed/profile tab where currentProfile was null)
         const activeTab = ['feed','profile','trending','contributors'].find(t => {
@@ -1076,6 +1081,7 @@
   }
   .vibe-scroll::-webkit-scrollbar { display: none; }
   .vibe-card {
+    position: relative;
     width: 160px;
     height: 190px;
     border-radius: 20px;
@@ -1084,30 +1090,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 18px 12px 22px;
+    padding: 20px 12px 20px;
     box-sizing: border-box;
+    overflow: hidden;
   }
-  .vibe-imgs {
-    position: relative;
-    width: 130px;
-    height: 86px;
-    flex-shrink: 0;
-    margin-bottom: 12px;
-  }
-  .vibe-img {
-    position: absolute;
-    border-radius: 14px;
-    object-fit: cover;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.14);
-    border: 2px solid #fff;
-    box-sizing: border-box;
-  }
-  /* back — smallest, -15deg; centers all at y=43 */
-  .vibe-img:nth-child(1) { width: 58px; height: 58px; transform: rotate(-15deg); left: 12px; top: 14px; z-index: 1; }
-  /* middle — medium, 0deg */
-  .vibe-img:nth-child(2) { width: 70px; height: 70px; transform: rotate(0deg);   left: 34px; top: 8px;  z-index: 2; }
-  /* front — largest, +15deg */
-  .vibe-img:nth-child(3) { width: 72px; height: 72px; transform: rotate(15deg);  left: 54px; top: 7px;  z-index: 3; }
+  .vibe-art { width: 88px; height: 88px; flex-shrink: 0; margin-bottom: 10px; }
   .vibe-title {
     margin-top: auto;
     font-size: 18px;
@@ -1116,7 +1103,7 @@
     font-family: 'Outfit', sans-serif;
     text-align: center;
     line-height: 1.2;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .vibe-count {
     font-size: 14px;
@@ -1973,6 +1960,31 @@
     background: rgba(16,25,45,0.55); align-items: flex-end; justify-content: center;
   }
   #authModal.open { display: flex; }
+  #authModal.claim-mode .auth-claim-hide { display: none !important; }
+  #authModal.claim-mode .auth-google-btn:not(.auth-claim-hide) { margin-top: 0 !important; }
+  /* ── Claim this profile ── */
+  #claimBar {
+    display: none; position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+    width: calc(100% - 24px); max-width: 404px; box-sizing: border-box; z-index: 290;
+    background: #10192D; color: #fff; border-radius: 18px; padding: 10px 8px 10px 16px;
+    align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(16,25,45,0.35);
+    font-family: 'Outfit', sans-serif;
+  }
+  #claimBar.show { display: flex; animation: claimBarIn .35s cubic-bezier(.22,1,.36,1); }
+  @keyframes claimBarIn { from { opacity: 0; transform: translateX(-50%) translateY(16px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+  #claimBar .claim-txt { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.2; }
+  #claimBar .claim-txt span { display: block; font-size: 12px; font-weight: 400; color: #A9B2C7; margin-top: 2px; }
+  #claimBar .claim-cta { flex-shrink: 0; border: none; background: #3169ED; color: #fff; font: 600 14px 'Outfit',sans-serif; padding: 10px 16px; border-radius: 12px; cursor: pointer; }
+  #claimBar .claim-x { flex-shrink: 0; width: 30px; height: 30px; border: none; background: transparent; color: #A9B2C7; font-size: 16px; cursor: pointer; border-radius: 50%; }
+  #claimSheet { position: fixed; inset: 0; z-index: 1000; display: none; align-items: flex-end; justify-content: center; background: rgba(16,25,45,0.5); }
+  #claimSheet.open { display: flex; }
+  #claimSheet .cs-card { background: #fff; width: 100%; max-width: 480px; border-radius: 24px 24px 0 0; padding: 14px 22px 28px; font-family: 'Outfit', sans-serif; color: #10192D; animation: claimBarIn .3s ease; }
+  #claimSheet .cs-grab { width: 40px; height: 4px; border-radius: 2px; background: #E0E5EF; margin: 0 auto 16px; }
+  #claimSheet h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+  #claimSheet p { font-size: 14.5px; line-height: 1.55; color: #454C5F; margin-bottom: 18px; }
+  #claimSheet p b { color: #10192D; font-weight: 600; }
+  #claimSheet .cs-btn { width: 100%; height: 48px; border: none; border-radius: 12px; background: #3169ED; color: #fff; font: 600 16px 'Outfit',sans-serif; cursor: pointer; }
+  #claimSheet .cs-btn.ghost { background: #F2F4F7; color: #10192D; margin-top: 8px; }
   .auth-sheet {
     background: #fff; width: 100%; max-width: 480px;
     border-radius: 20px 20px 0 0; padding: 28px 24px 48px;
@@ -2699,13 +2711,11 @@
     <nav class="nav-menu-items">
       <a class="nav-menu-item" href="#" onclick="closeNavMenu();openVisionPage()">Read our vision</a>
       <div class="nav-menu-divider"></div>
-      <a class="nav-menu-item" href="#" onclick="closeNavMenu();switchTab('contributors')">Community members</a>
-      <div class="nav-menu-divider"></div>
-      <a class="nav-menu-item" href="#" onclick="closeNavMenu();switchTab('feed')">See all projects</a>
+      <a class="nav-menu-item" href="#" onclick="closeNavMenu(); window.openDisclaimer && window.openDisclaimer()">A quick, honest note</a>
       <div class="nav-menu-divider"></div>
       <a class="nav-menu-item" href="#" onclick="closeNavMenu(); openFeedbackSheet()">Share feedback</a>
       <div class="nav-menu-divider"></div>
-      <a class="nav-menu-item accent" href="#" onclick="closeNavMenu();openJoinUsPage()">Join us!</a>
+      <a class="nav-menu-item accent" href="#" onclick="closeNavMenu();openJoinUsPage()">Join the team</a>
       <div style="flex:1;"></div>
       <div class="nav-menu-divider"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 24px 18px;">
@@ -2715,6 +2725,14 @@
     </nav>
   </div>
 
+
+  <!-- Claim this profile (shown on seeded, unclaimed profiles) -->
+  <div id="claimBar" role="region" aria-label="Claim this profile">
+    <div class="claim-txt">Is this your profile?<span>Claim it to edit and add your builds</span></div>
+    <button type="button" class="claim-cta" onclick="startClaim()">Claim now</button>
+    <button type="button" class="claim-x" onclick="dismissClaimBar()" aria-label="Dismiss">&#x2715;</button>
+  </div>
+  <div id="claimSheet" onclick="if(event.target===this)closeClaimSheet()"><div class="cs-card"><div class="cs-grab"></div><h3 id="csTitle"></h3><p id="csBody"></p><button type="button" class="cs-btn" id="csPrimary"></button><button type="button" class="cs-btn ghost" id="csSecondary" style="display:none"></button></div></div>
 
   <!-- Auth Modal -->
   <div id="authModal">
@@ -2731,7 +2749,7 @@
       </div>
       <div class="auth-msg" id="authMsg"></div>
       <!-- Google -->
-      <button class="auth-google-btn" onclick="handleGoogleAuth()">
+      <button class="auth-google-btn auth-claim-hide" onclick="handleGoogleAuth()">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/><path d="M3.964 10.706A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.038l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.962L3.964 7.294C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
         Continue with Google
       </button>
@@ -2739,12 +2757,12 @@
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path d="M7.1 9.6H4.6V19h2.5V9.6zM5.85 5.2a1.45 1.45 0 100 2.9 1.45 1.45 0 000-2.9zM19.4 13.7c0-2.5-1.3-4.3-3.6-4.3-1.1 0-1.9.6-2.3 1.2V9.6H11V19h2.5v-5c0-1.3.6-2.1 1.7-2.1 1.1 0 1.7.8 1.7 2.1v5h2.5v-5.3z" fill="#fff"/></svg>
         Continue with LinkedIn
       </button>
-      <div class="auth-divider">or continue with email</div>
+      <div class="auth-divider auth-claim-hide">or continue with email</div>
       <!-- Fields -->
-      <input class="auth-input" id="authEmail" type="email" placeholder="Your email address" autocomplete="email">
-      <input class="auth-input" id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
-      <button class="auth-submit" id="authSubmitBtn" onclick="handleAuth()">Sign in &#x2192;</button>
-      <p class="auth-footer" id="authFooterText">
+      <input class="auth-input auth-claim-hide" id="authEmail" type="email" placeholder="Your email address" autocomplete="email">
+      <input class="auth-input auth-claim-hide" id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="auth-submit auth-claim-hide" id="authSubmitBtn" onclick="handleAuth()">Sign in &#x2192;</button>
+      <p class="auth-footer auth-claim-hide" id="authFooterText">
         Don&rsquo;t have an account? <span class="auth-footer-link" onclick="setAuthMode('signup')">Create one</span>
       </p>
     </div>
@@ -3222,34 +3240,32 @@
   <div class="vibe-scroll">
 
     <!-- Freshly baked -->
-    <div class="vibe-card" style="background:#EDF0FF;cursor:pointer;" onclick="openVibePage('Freshly baked')">
-      <div class="vibe-imgs">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1593694785946.jpeg" alt="">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1773811274487.jpeg" alt="">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1769139467912.jpeg" alt="">
-      </div>
+    <div class="vibe-card" style="background:#EDF0FF;" onclick="openVibePage('Freshly baked')">
+      <svg class="vibe-art" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="vg1" gradientUnits="userSpaceOnUse" x1="8" y1="20" x2="92" y2="80"><stop offset="0" stop-color="#3169ED"/><stop offset="1" stop-color="#8FB5FF"/></linearGradient></defs>
+        <g fill="url(#vg1)"><circle cx="35" cy="35" r="24"/><circle cx="65" cy="35" r="24"/><circle cx="35" cy="65" r="24"/><circle cx="65" cy="65" r="24"/></g>
+        <path d="M50 33 L55 45 L67 50 L55 55 L50 67 L45 55 L33 50 L45 45Z" fill="#EDF0FF"/>
+      </svg>
       <div class="vibe-title">Freshly baked</div>
       <div class="vibe-count">12 builds</div>
     </div>
 
     <!-- Surprise me -->
-    <div class="vibe-card" style="background:#FFF4E6;cursor:pointer;" onclick="openVibePage('Surprise me')">
-      <div class="vibe-imgs">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1773811274527.jpeg" alt="">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1757355199034.jpeg" alt="">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1776871939434.jpeg" alt="">
-      </div>
+    <div class="vibe-card" style="background:#FFF4E6;" onclick="openVibePage('Surprise me')">
+      <svg class="vibe-art" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="vg2" gradientUnits="userSpaceOnUse" x1="14" y1="88" x2="90" y2="10"><stop offset="0" stop-color="#3169ED"/><stop offset="1" stop-color="#8FB5FF"/></linearGradient></defs>
+        <path d="M18 88 C26 46 56 14 90 8 C88 40 66 76 18 88Z" fill="url(#vg2)"/>
+      </svg>
       <div class="vibe-title">Surprise me</div>
       <div class="vibe-count">28 builds</div>
     </div>
 
     <!-- Weird builds only -->
-    <div class="vibe-card" style="background:#E8F7EF;cursor:pointer;" onclick="openVibePage('Weird only')">
-      <div class="vibe-imgs">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1758728645137.jpeg" alt="">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1669709292471.jpeg" alt="">
-        <img class="vibe-img" src="https://ik.imagekit.io/424h6me27c/1746609724722.jpeg" alt="">
-      </div>
+    <div class="vibe-card" style="background:#E8F7EF;" onclick="openVibePage('Weird only')">
+      <svg class="vibe-art" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="vg3" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="94" y2="94"><stop offset="0" stop-color="#3169ED"/><stop offset="1" stop-color="#8FB5FF"/></linearGradient></defs>
+        <g fill="url(#vg3)"><circle cx="50" cy="50" r="26"/><circle cx="50" cy="19" r="13"/><circle cx="72" cy="28" r="13"/><circle cx="81" cy="50" r="13"/><circle cx="72" cy="72" r="13"/><circle cx="50" cy="81" r="13"/><circle cx="28" cy="72" r="13"/><circle cx="19" cy="50" r="13"/><circle cx="28" cy="28" r="13"/></g>
+      </svg>
       <div class="vibe-title">Weird only</div>
       <div class="vibe-count">9 builds</div>
     </div>
@@ -3351,10 +3367,10 @@
   <div style="padding:0 0 24px 0;">
   <!-- Top contributors -->
   <div class="contributors-section">
-    <div class="spotlight-header" style="padding-top:40px;">
+    <div class="spotlight-header" style="padding-top:40px;padding-bottom:28px;">
       <span class="spotlight-emoji">🏆</span>
       <div class="spotlight-glow-wrap">
-        <h2 class="spotlight-title">Top contributors</h2>
+        <h2 class="spotlight-title">Founding contributors</h2>
       </div>
     </div>
   </div>
@@ -4741,6 +4757,7 @@ Download now for free : pasteryapp.xyz</div>
 
   // ── Tab switching ────────────────────────────────
   function switchTab(tab) {
+    if (tab !== 'profile' || !viewingProfileId) { const _b = document.getElementById('claimBar'); if (_b) _b.classList.remove('show'); }
     document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
     document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
     const viewEl = document.getElementById('view-' + tab);
@@ -5505,6 +5522,81 @@ Download now for free : pasteryapp.xyz</div>
     if (error) showAuthMsg(error.message, 'error');
   }
 
+  // ── Claim a seeded profile ──────────────────────
+  // Flow: Claim now → LinkedIn-only sign-in → exact name match links it instantly;
+  // otherwise the member can "Send for approval" and the owner reviews it in the admin panel.
+  const CLAIM_KEY = 'dwb_claim_target';
+  let _claimProfile = null;
+  const _escClaim = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function hideClaimBar() { const b = document.getElementById('claimBar'); if (b) b.classList.remove('show'); _claimProfile = null; }
+  function syncClaimBar(profile) {
+    const b = document.getElementById('claimBar'); if (!b || !profile) return;
+    _claimProfile = profile;
+    let dismissed = false; try { dismissed = sessionStorage.getItem('dwb_claim_x_' + profile.id) === '1'; } catch (e) {}
+    const mine = currentProfile && currentProfile.id === profile.id;
+    b.classList.toggle('show', !(profile.auth_id || dismissed || mine));
+  }
+  function dismissClaimBar() {
+    if (_claimProfile) { try { sessionStorage.setItem('dwb_claim_x_' + _claimProfile.id, '1'); } catch (e) {} }
+    const b = document.getElementById('claimBar'); if (b) b.classList.remove('show');
+  }
+  function _hasLinkedIn() {
+    const u = currentUser; if (!u) return false;
+    return (u.identities || []).some(i => /linkedin/.test(i.provider)) || (u.app_metadata?.providers || []).some(p => /linkedin/.test(p));
+  }
+  function startClaim() {
+    const p = _claimProfile; if (!p) return;
+    if (currentUser && _hasLinkedIn()) { runClaim(p.id, false); return; }
+    try { localStorage.setItem(CLAIM_KEY, p.id); } catch (e) {}
+    openClaimAuthModal(p.name);
+  }
+  function openClaimAuthModal(name) {
+    const m = document.getElementById('authModal');
+    document.getElementById('authTitle').textContent = 'Claim this profile';
+    document.getElementById('authSubtext').innerHTML = 'Sign in with LinkedIn to claim <b>' + _escClaim(name) + '</b>’s profile. We match your LinkedIn name with it.';
+    document.getElementById('authMsg').style.display = 'none';
+    m.classList.add('claim-mode', 'open');
+  }
+  function showClaimSheet(title, bodyHtml, primary, onPrimary, secondary) {
+    document.getElementById('csTitle').textContent = title;
+    document.getElementById('csBody').innerHTML = bodyHtml;
+    const p = document.getElementById('csPrimary'), s = document.getElementById('csSecondary');
+    p.textContent = primary; p.onclick = onPrimary || closeClaimSheet;
+    if (secondary) { s.textContent = secondary; s.style.display = 'block'; s.onclick = closeClaimSheet; } else { s.style.display = 'none'; }
+    document.getElementById('claimSheet').classList.add('open');
+  }
+  function closeClaimSheet() { document.getElementById('claimSheet').classList.remove('open'); }
+  async function runClaim(profileId, submit) {
+    closeClaimSheet();
+    let res;
+    try { res = await sb.rpc('claim_profile', { p_profile_id: profileId, p_submit: !!submit }); } catch (e) { res = { error: e }; }
+    const d = res && res.data;
+    if (!d || res.error) { showClaimSheet('Something went wrong', 'Please try again in a moment.', 'OK'); return; }
+    if (d.status !== 'mismatch') { try { localStorage.removeItem(CLAIM_KEY); } catch (e) {} }
+    if (d.status === 'claimed') {
+      const { data: me } = await sb.from('profiles').select('*').eq('auth_id', currentUser.id).maybeSingle();
+      if (me) currentProfile = me;
+      hideClaimBar(); updateAuthUI(true);
+      showToast('Profile claimed 🎉');
+      viewingProfileId = null; _showNavHamburger(); switchTab('profile');
+      if (typeof checkProfileComplete === 'function') checkProfileComplete();
+    } else if (d.status === 'mismatch') {
+      showClaimSheet('Names don’t match',
+        'Your LinkedIn name is <b>' + _escClaim(d.your_name || '—') + '</b>, but this profile is <b>' + _escClaim(d.profile_name) + '</b>. If it’s really you, send it for approval and we’ll verify it manually.',
+        'Send for approval', () => runClaim(profileId, true), 'Not now');
+    } else if (d.status === 'pending') {
+      showClaimSheet('Request sent ✅', 'Thanks! We’ll check that <b>' + _escClaim(d.profile_name) + '</b> is you and link it to your account soon.', 'Got it');
+    } else if (d.status === 'taken') {
+      showClaimSheet('Already claimed', 'This profile has already been claimed. If that’s a mistake, tell us via Menu → Share feedback.', 'OK');
+    } else if (d.status === 'has_profile') {
+      showClaimSheet('You already have a profile', 'Your account already has a profile with content. Tell us via Menu → Share feedback and we’ll merge it for you.', 'OK');
+    } else if (d.status === 'need_linkedin') {
+      openClaimAuthModal(_claimProfile ? _claimProfile.name : 'this');
+    } else {
+      showClaimSheet('Something went wrong', 'Please try again in a moment.', 'OK');
+    }
+  }
+
   // ── LinkedIn Auth (Supabase provider "linkedin_oidc") ──
   async function handleLinkedInAuth() {
     const { error } = await sb.auth.signInWithOAuth({
@@ -5702,6 +5794,7 @@ Download now for free : pasteryapp.xyz</div>
     if (viewingProfileId) {
       const { data: profile } = await sb.from('profiles').select('*').eq('id', viewingProfileId).maybeSingle();
       if (!profile) { container.innerHTML = '<div style="padding:32px;color:#8492A6;">Profile not found.</div>'; return; }
+      syncClaimBar(profile);
       const { data: posts } = await sb.from('posts').select('*, reactions(type), comments(id)').eq('profile_id', viewingProfileId).order('created_at', { ascending: false });
       renderProfileView(container, profile, posts || [], false);
     } else if (currentProfile) {

@@ -72,6 +72,14 @@ button.primary:disabled { background: #a0b8f5; cursor: not-allowed; }
   <div class="tabs">
     <button class="tab active" id="tab-btn-user" onclick="switchTab('user')">Add User</button>
     <button class="tab" id="tab-btn-post" onclick="switchTab('post')">Add Post</button>
+    <button class="tab" id="tab-btn-claims" onclick="switchTab('claims')">Claims <span id="claimsBadge" style="display:none;background:#e5484d;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px;"></span></button>
+  </div>
+
+  <!-- ── CLAIM REQUESTS ── -->
+  <div id="tab-claims" style="display:none">
+    <p class="hint" style="margin:0 0 14px;">People who signed in with LinkedIn but whose name didn’t match the profile they want to claim. Approve only if you’re sure it’s them.</p>
+    <div id="claimsList"></div>
+    <div id="claimsMsg" class="msg"></div>
   </div>
 
   <!-- ── ADD USER ── -->
@@ -201,6 +209,7 @@ function showPanel() {
   document.getElementById('loginCard').style.display  = 'none';
   document.getElementById('panelCard').style.display  = 'block';
   loadUsers();
+  loadClaims(true);
 }
 
 async function loadUsers() {
@@ -217,9 +226,12 @@ async function loadUsers() {
 function switchTab(name) {
   document.getElementById('tab-user').style.display = name === 'user' ? 'block' : 'none';
   document.getElementById('tab-post').style.display = name === 'post' ? 'block' : 'none';
+  document.getElementById('tab-claims').style.display = name === 'claims' ? 'block' : 'none';
   document.getElementById('tab-btn-user').classList.toggle('active', name === 'user');
   document.getElementById('tab-btn-post').classList.toggle('active', name === 'post');
+  document.getElementById('tab-btn-claims').classList.toggle('active', name === 'claims');
   if (name === 'post') loadUsers();
+  if (name === 'claims') loadClaims();
 }
 
 function onLayoutChange() {
@@ -278,6 +290,42 @@ async function addPost() {
   btn.disabled = false; btn.textContent = 'Add Post';
   if (error) showMsg('postMsg', error.message, 'error');
   else { showMsg('postMsg', '✓ Post added successfully!', 'success'); clearIds(['p-appname','p-title','p-desc','p-thumb','p-media']); document.getElementById('p-user').value = ''; }
+}
+
+const _e = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function loadClaims(badgeOnly) {
+  const { data, error } = await sb.from('claim_requests')
+    .select('id, requester_name, requester_email, requester_avatar, status, created_at, profiles(id, name, role, company)')
+    .eq('status', 'pending').order('created_at', { ascending: false });
+  const badge = document.getElementById('claimsBadge');
+  const n = (data || []).length;
+  badge.style.display = n ? 'inline-block' : 'none'; badge.textContent = n;
+  if (badgeOnly) return;
+  const list = document.getElementById('claimsList');
+  if (error) { list.innerHTML = '<p class="hint">Could not load requests: ' + _e(error.message) + '</p>'; return; }
+  if (!n) { list.innerHTML = '<p class="hint">No pending requests 🎉</p>'; return; }
+  list.innerHTML = data.map(r => `
+    <div style="border:1.5px solid #eee;border-radius:14px;padding:14px;margin-bottom:12px;">
+      <div style="display:flex;gap:12px;align-items:center;">
+        ${r.requester_avatar ? `<img src="${_e(r.requester_avatar)}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;">` : ''}
+        <div style="min-width:0;">
+          <div style="font-weight:700;color:#10192d;">${_e(r.requester_name || '—')}</div>
+          <div style="font-size:12px;color:#888;word-break:break-all;">${_e(r.requester_email || '')}</div>
+        </div>
+      </div>
+      <div style="margin:10px 0;font-size:13px;color:#555;">wants to claim <b>${_e(r.profiles && r.profiles.name)}</b>${r.profiles && (r.profiles.role || r.profiles.company) ? ' · ' + _e([r.profiles.role, r.profiles.company].filter(Boolean).join(' · ')) : ''}</div>
+      <div style="display:flex;gap:8px;">
+        <button class="primary" style="margin:0;padding:10px;" onclick="decideClaim('${r.id}','approve_claim',this)">Approve</button>
+        <button class="primary" style="margin:0;padding:10px;background:#f2f4f7;color:#10192d;" onclick="decideClaim('${r.id}','reject_claim',this)">Reject</button>
+      </div>
+    </div>`).join('');
+}
+async function decideClaim(id, fn, btn) {
+  btn.disabled = true;
+  const { error } = await sb.rpc(fn, { p_request_id: id });
+  if (error) { showMsg('claimsMsg', error.message, 'error'); btn.disabled = false; return; }
+  showMsg('claimsMsg', fn === 'approve_claim' ? 'Approved — profile linked to that account.' : 'Rejected.', 'success');
+  loadClaims();
 }
 
 function val(id) { return document.getElementById(id).value.trim(); }

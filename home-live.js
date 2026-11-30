@@ -12,7 +12,7 @@
                          seeded shuffle · Weird only = games / interactive /
                          fun / emoji titles.
    • Spotlight ......... EVERY post, best first; chips filter by category.
-   • Top contributors .. profiles ranked by number of builds, then score.
+   • Founding contributors .. profiles ranked by number of builds, then score.
    • Trending .......... top 10 by score (24h / week / month windows, falling
                          back to all-time when a window is nearly empty).
    • New from community  the 4 newest posts as full cards.
@@ -295,11 +295,6 @@
       const label = (card.querySelector('.vibe-title') || {}).textContent;
       const set = sets[label];
       if (!set) return;
-      const imgs = card.querySelectorAll('.vibe-img');
-      imgs.forEach((img, i) => {
-        const n = set[i] || set[0];
-        img.src = n.image && !n.video && n.raw.media_layout !== 'video' ? n.image : (n.raw.thumbnail_url || iconFor(n));
-      });
       const c = card.querySelector('.vibe-count');
       if (c) c.textContent = set.length + (set.length === 1 ? ' build' : ' builds');
     });
@@ -507,8 +502,7 @@
 
   // ── First-visit note: honest disclaimer about LinkedIn-sourced data ──
   function firstVisitSheet() {
-    let seen = false; try { seen = localStorage.getItem('dwb_disclaimer_seen') === '1'; } catch (e) {}
-    if (seen) return;
+    if (document.getElementById('disclaimerSheet')) return;
     const wrap = document.createElement('div');
     wrap.id = 'disclaimerSheet';
     wrap.innerHTML = `
@@ -529,7 +523,6 @@
     requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('open')));
     const close = () => {
       wrap.classList.remove('open');
-      try { localStorage.setItem('dwb_disclaimer_seen', '1'); } catch (e) {}
       setTimeout(() => wrap.remove(), 350);
     };
     wrap.querySelector('.dsc-btn').addEventListener('click', close);
@@ -560,7 +553,8 @@
     #disclaimerSheet .dsc-btn { width:100%; height:48px; border:none; border-radius:12px; background:#3169ED; color:#fff; font:600 16px 'Outfit',sans-serif; cursor:pointer; }`;
   document.head.appendChild(st2);
   desktopBanner();
-  setTimeout(firstVisitSheet, 900);
+  // The note now lives in the hamburger menu (A quick, honest note) — it no longer pops up on first visit.
+  window.openDisclaimer = firstVisitSheet;
 
   // ───────────────────────── boot ─────────────────────────
   async function run() {
