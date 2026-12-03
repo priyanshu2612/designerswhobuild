@@ -18,7 +18,7 @@ So I wondered: what if Snake had been designed for what we hold now? A thumb, a 
 That's what I built. You steer with one smooth heading instead of four right angles. It's 3D, with a chase camera so you're inside the turn, and a radar so you never lose your own tail.
 
 Something bigger built on it is coming soon.$desc$,
-    'live', array['Game'], array['fun'],
+    'wip', array['Game'], array['fun'],
     'video', '{}', 'https://designerswhobuild.co/media/snake-pravar.mp4',
     '[]'::jsonb, 'LinkedIn', true
   from pr
