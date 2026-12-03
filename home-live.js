@@ -8,8 +8,8 @@
    • Builds of the day . top 6 scored VIDEO posts, one per author.
    • Thoughtfully built  by helpful_tags; gaps are filled by keyword match
                          (self-care) and then by best remaining posts.
-   • What's your vibe? . Weird only · Surprise me = daily · Games & more
-                         seeded shuffle · Weird only = games / interactive /
+   • What's your vibe? . Games & more · Surprise me = daily · Games & more
+                         seeded shuffle · Down the rabbit hole = games / interactive /
                          fun / emoji titles.
    • Spotlight ......... EVERY post, best first; chips filter by category.
    • Founding contributors .. profiles ranked by number of builds, then score.
@@ -139,6 +139,40 @@
     });
   })();
 
+  // ── Mute / unmute on the video-first cards (top right) ──
+  const _ICO_OFF = '<svg class="ic-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M23 9l-6 6M17 9l6 6"/></svg>';
+  const _ICO_ON = '<svg class="ic-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+  (function () {
+    const css = document.createElement('style');
+    css.textContent = '.hmiss-mute{position:absolute;top:12px;right:12px;z-index:4;width:36px;height:36px;border-radius:50%;border:0;padding:0;background:rgba(16,25,45,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.hmiss-mute .ic-on{display:none}.hmiss-mute.on .ic-on{display:block}.hmiss-mute.on .ic-off{display:none}';
+    document.head.appendChild(css);
+  })();
+  function _syncMuteBtn(v) {
+    const b = v.parentElement && v.parentElement.querySelector('.hmiss-mute');
+    if (b) { b.classList.toggle('on', !v.muted); b.setAttribute('aria-label', v.muted ? 'Unmute' : 'Mute'); }
+  }
+  window.dwbToggleMute = function (btn) {
+    const v = btn.parentElement.querySelector('video.hmiss-video');
+    if (!v) return;
+    if (v.muted) {
+      document.querySelectorAll('video.hmiss-video').forEach(o => { if (o !== v && !o.muted) { o.muted = true; _syncMuteBtn(o); } });   // one voice at a time
+      v.muted = false; _syncMuteBtn(v);
+      v.play().catch(() => { v.muted = true; _syncMuteBtn(v); });
+    } else { v.muted = true; _syncMuteBtn(v); }
+  };
+  // when a card's video stops (scrolled away / another card became the hero), go back to muted
+  document.addEventListener('pause', e => { const v = e.target; if (v && v.classList && v.classList.contains('hmiss-video') && !v.muted) { v.muted = true; _syncMuteBtn(v); } }, true);
+
+  // ── Leaving a page ends its sound: pause + mute anything playing in a view that just got hidden ──
+  (function () {
+    function hush() {
+      document.querySelectorAll('.tab-view.hidden video').forEach(v => { try { if (!v.muted || v.closest('#view-postdetail')) { v.pause(); v.muted = true; } } catch (e) {} });
+    }
+    new MutationObserver(hush).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) document.querySelectorAll('video').forEach(v => { try { if (!v.muted) { v.pause(); v.muted = true; _syncMuteBtn(v); } } catch (e) {} }); });
+    window.addEventListener('pagehide', () => { document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} }); });
+  })();
+
   function heroCard(n, cls, i) {
     const style = n.hasMedia ? 'cursor:pointer;' : `background:${GRADS[i % GRADS.length]};cursor:pointer;`;
     const media = n.video
@@ -147,8 +181,10 @@
     const blurs = n.hasMedia
       ? '<div class="hmiss-blur-1"></div><div class="hmiss-blur-2"></div><div class="hmiss-blur-3"></div><div class="hmiss-blur-4"></div>' : '';
     const ov = n.hasMedia ? '' : ' style="background:linear-gradient(to top,rgba(0,0,0,0.88) 0%,rgba(0,0,0,0.55) 40%,rgba(0,0,0,0.1) 100%);"';
+    const muteBtn = n.video
+      ? `<button type="button" class="hmiss-mute" aria-label="Unmute" onclick="event.stopPropagation();dwbToggleMute(this)">${_ICO_OFF}${_ICO_ON}</button>` : '';
     return `<div class="${cls}" onclick="openPostDetail('${n.id}')" style="${style}">
-      ${media}${blurs}
+      ${media}${blurs}${muteBtn}
       <div class="hmiss-overlay"${ov}>
         <div class="hmiss-meta-label"><span>${esc(n.meta)}</span><span class="hmiss-meta-fire">${n.hot === 'New' ? '' : '🔥 ' + n.hot}</span></div>
         <div class="hmiss-title">${esc(n.title)}</div>
@@ -375,8 +411,9 @@
     const gamesMore = games.concat(all.filter(n => !isGame(n) && n.tags.includes('fun'))).slice(0, 12);   // "& more": other playful builds fill it out
     let weird = all.filter(n => !isGame(n) && (n.tags.includes('fun') || /interactive|figma plugin/i.test(n.category) || /\p{Extended_Pictographic}/u.test(n.title)));
     if (weird.length < 3) weird = weird.concat(all.filter(n => !weird.includes(n)).slice(-(3 - weird.length)));
-    const sets = { 'Weird only': demote(weird), 'Surprise me': demote(surprise), 'Games & more': demote(gamesMore) };
+    const sets = { 'Games & more': demote(gamesMore), 'Surprise me': demote(surprise), 'Down the rabbit hole': demote(weird) };
     Object.keys(sets).forEach(k => { _vibeData[k] = sets[k].map((n, i) => legacyObj(n, i + 1)); });
+    window._vibeNodes = sets;   // full nodes, for the video-first cards on the vibe pages
     document.querySelectorAll('.vibe-card').forEach(card => {
       const m = /openVibePage\('([^']+)'\)/.exec((card.getAttribute('onclick') || '').replace(/&amp;/g, '&'));
       const set = m && sets[m[1]];
@@ -469,6 +506,16 @@
   }
   window.renderTrendingCards = renderTrendPage;
 
+  // Vibe pages (Games & more / Surprise me / Down the rabbit hole): same big video-first cards as Trending, without ranks
+  const _origRenderVibe = window.renderVibeCards;
+  window.renderVibeCards = function (label) {
+    const nodes = window._vibeNodes && window._vibeNodes[label];
+    const el = document.getElementById('vibeCards');
+    if (!nodes || !el) { if (_origRenderVibe) _origRenderVibe(label); return; }
+    el.innerHTML = nodes.map((n, i) => heroCard(n, 'hmiss-card trend-card', i)).join('');
+    el.querySelectorAll('video.hmiss-video').forEach(v => { try { hmissObserver.observe(v); } catch (e) {} });
+  };
+
   function buildTrending(all) {
     const windows = { '24h': 1, 'week': 7, 'month': 30 };
     Object.entries(windows).forEach(([k, d]) => {
@@ -555,7 +602,7 @@
     .post-source { color:#A9B0BE; display:inline-flex; align-items:center; gap:4px; font-size:13px; vertical-align:baseline; }
     .post-source svg { flex-shrink:0; position:relative; top:1px; }
     .card-time:has(.hot-count:empty) { display:none; }
-    .helpful-carousel { margin-top:4px; }
+    .helpful-carousel { margin-top:0; padding-top:0 !important; }
     /* Founding contributors (home) — clean hierarchy: name > role > company, then a divider and one pill row */
     .contributors-row .contributor-card { padding-bottom: 16px; }
     .contributors-row .contrib-av-wrap + .contrib-name + .contrib-role { margin-bottom:0; }
@@ -582,6 +629,7 @@
     .community-tab-row .community-tab:last-child { margin-right:auto; }
     /* Full-width video-first cards: Trending page + Spotlight */
     .inner-page-cards .trend-card { width:100%; }
+    #view-vibe .preview-toggle-bar { display:none; }
     .hmiss-scroll .hmiss-row { width:100%; }
     .hmiss-scroll .hmiss-card { width:100%; }
     .trend-rank { position:absolute; left:14px; top:12px; z-index:3; font:900 38px/1 'Outfit',sans-serif; transform:rotate(-8deg);
