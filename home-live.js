@@ -223,10 +223,12 @@
   function buildBotd(all) {
     const el = document.querySelector('.botd-scroll');
     if (!el) return;
-    const pick = pickDiverse(all.filter(x => x.video), 6);
-    // Ashley Green second-last, James Chughh last (owner's requests)
-    const slot = n => n.author === LAST_AUTHOR ? 2 : n.author === 'Ashley Green' ? 1 : 0;
-    pick.sort((a, b) => slot(a) - slot(b));
+    // Owner's fixed order for the first five: Vibe Village → Snake → Stash → Motion Folios → Chandi Agarwal's Numi
+    const PINNED = [/^Vibe Village/i, /^Snake, redesigned/i, /^Stash/i, /^Motion Folios/i, /^Numi/i];
+    const vids = all.filter(x => x.video);
+    const pinned = PINNED.map(re => vids.find(n => re.test(n.title))).filter(Boolean);
+    const rest = pickDiverse(vids.filter(n => !pinned.includes(n)), Math.max(0, 6 - pinned.length));
+    const pick = [...pinned, ...rest];
     el.innerHTML = pick.map((n, i) => heroCard(n, 'botd-card', i)).join('');
     el.querySelectorAll('video.hmiss-video').forEach(v => { try { hmissObserver.observe(v); } catch (e) {} });
     if (typeof _updateBotdHero === 'function') _updateBotdHero();
@@ -234,15 +236,32 @@
 
   const SELFCARE = /mood|journal|calm|breath|mindful|meditat|wellness|habit|self[- ]?track|pomodoro|sleep|health|remind|focus|timer/i;
   let _helpN = {};
+  // Fun is the first tab; "Useful" merges the old Utility + Productivity tabs.
+  // Fun is hand-ordered: Snake is always 4th, Satish Kumar's JoyGrid is always last.
+  const isSnake = n => /^Snake, redesigned/i.test(n.title);
+  const isSatish = n => n.author === 'Satish Kumar';
   function buildHelpful(all) {
-    const used = new Set();
-    const tabs = ['utility', 'fun', 'productivity', 'self-care'];
+    const tabs = ['fun', 'useful', 'self-care'];
     tabs.forEach(t => { _helpN[t] = []; });
     const by = t => all.filter(n => t === 'self-care'
       ? (n.tags.includes(t) || SELFCARE.test(n.title + ' ' + (n.raw.description || '').slice(0, 300)))
+      : t === 'useful' ? (n.tags.includes('utility') || n.tags.includes('productivity'))
       : n.tags.includes(t));
     tabs.forEach(t => {
-      const picked = pickDiverse(by(t), 6);
+      let picked;
+      if (t === 'fun') {
+        const fun = by('fun');
+        const snake = fun.find(isSnake), satish = fun.find(isSatish);
+        const rest = fun.filter(n => n !== snake && n !== satish);
+        const lead = pickDiverse(rest, 3);                                  // positions 1–3
+        const mid = pickDiverse(rest.filter(n => !lead.includes(n)), 1);   // position 5
+        picked = [...lead];
+        if (snake) picked.push(snake);                                      // position 4
+        picked.push(...mid);
+        if (satish) picked.push(satish);                                    // always last
+      } else {
+        picked = pickDiverse(by(t), 6);
+      }
       // top up every tab to at least 3 with posts from creators not already in this tab
       if (picked.length < 3) {
         const have = new Set(picked.map(n => n.profile.id));
@@ -253,7 +272,7 @@
     });
     const active = document.querySelector('.helpful-tab.active');
     const m = active && /setHelpfulTab\('([^']+)'/.exec(active.getAttribute('onclick') || '');
-    renderHelpfulCards(m ? m[1] : 'utility');
+    renderHelpfulCards(m ? m[1] : 'fun');
   }
 
   // Carousel hero scaling (same behaviour as Builds of the day)

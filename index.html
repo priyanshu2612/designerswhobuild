@@ -3219,9 +3219,8 @@
       <p class="spotlight-sub">Made for your everyday life</p>
     </div>
     <div class="helpful-tab-row">
-      <button class="helpful-tab active" onclick="setHelpfulTab('utility',this)">Utility</button>
-      <button class="helpful-tab" onclick="setHelpfulTab('fun',this)">Fun</button>
-      <button class="helpful-tab" onclick="setHelpfulTab('productivity',this)">Productivity</button>
+      <button class="helpful-tab active" onclick="setHelpfulTab('fun',this)">Fun</button>
+      <button class="helpful-tab" onclick="setHelpfulTab('useful',this)">Useful</button>
       <button class="helpful-tab" onclick="setHelpfulTab('self-care',this)">Self-care</button>
     </div>
     <div class="helpful-cards" id="helpfulCards"></div>
@@ -4751,7 +4750,7 @@ Download now for free : pasteryapp.xyz</div>
     renderHelpfulCards(tab);
   }
 
-  renderHelpfulCards('utility');
+  renderHelpfulCards('fun');
 
   function setCommunityTab(tab, btn) {
     document.querySelectorAll('.community-tab').forEach(t => t.classList.remove('active'));
