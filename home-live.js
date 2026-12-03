@@ -84,7 +84,7 @@
   // ── Aspect-aware video fit: portrait/square fill the card; landscape is letterboxed over a live blurred backdrop ──
   (function () {
     const css = document.createElement('style');
-    css.textContent = '.hmiss-video.fit-contain{object-fit:contain}.hmiss-bgc{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(22px) saturate(1.25);opacity:.9;pointer-events:none}';
+    css.textContent = '.hmiss-card,.botd-card{clip-path:inset(0 round 20px);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}.hmiss-video.fit-contain{object-fit:contain}.hmiss-bgc{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(22px) saturate(1.25);opacity:.9;pointer-events:none}';
     document.head.appendChild(css);
     function fit(v) {
       if (!v || v.tagName !== 'VIDEO' || v._fitDone || !v.videoWidth) return;
