@@ -81,6 +81,32 @@
   ];
 
   // ── Hero-style card (Builds of the day + Spotlight) ──
+  // ── Aspect-aware video fit: portrait/square fill the card; landscape is letterboxed over a live blurred backdrop ──
+  (function () {
+    const css = document.createElement('style');
+    css.textContent = '.hmiss-video.fit-contain{object-fit:contain}.hmiss-bgc{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(22px) saturate(1.25);opacity:.9;pointer-events:none}';
+    document.head.appendChild(css);
+    function fit(v) {
+      if (!v || v.tagName !== 'VIDEO' || v._fitDone || !v.videoWidth) return;
+      v._fitDone = true;
+      if (v.videoWidth / v.videoHeight <= 1.0) return;     // portrait + square: keep filling the card
+      v.classList.add('fit-contain');
+      const card = v.parentElement;
+      const cv = document.createElement('canvas'); cv.className = 'hmiss-bgc'; cv.width = 64; cv.height = 64;
+      card.insertBefore(cv, v);
+      const ctx = cv.getContext('2d');
+      let raf = 0, last = 0;
+      const draw = () => { try { ctx.drawImage(v, 0, 0, 64, 64); } catch (e) {} };
+      const loop = t => { if (t - last > 90) { draw(); last = t; } raf = v.paused ? 0 : requestAnimationFrame(loop); };
+      v.addEventListener('play', () => { if (!raf) raf = requestAnimationFrame(loop); });
+      v.addEventListener('loadeddata', draw); v.addEventListener('seeked', draw); v.addEventListener('pause', draw);
+      draw(); if (!v.paused && !raf) raf = requestAnimationFrame(loop);
+    }
+    ['loadedmetadata', 'loadeddata'].forEach(ev => document.addEventListener(ev, e => { if (e.target.classList && e.target.classList.contains('hmiss-video')) fit(e.target); }, true));
+    const scan = () => document.querySelectorAll('video.hmiss-video').forEach(fit);
+    setInterval(scan, 1500);
+  })();
+
   function heroCard(n, cls, i) {
     const style = n.hasMedia ? 'cursor:pointer;' : `background:${GRADS[i % GRADS.length]};cursor:pointer;`;
     const media = n.video
