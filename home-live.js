@@ -437,7 +437,7 @@
           </div>
         </div>
         <div class="contrib-name">${esc(pr.name)}</div>
-        <div class="contrib-role">${esc([pr.role, pr.company].filter(Boolean).join(' · '))}</div>
+        ${_roleLines(pr.role, pr.company)}
         <div class="contrib-exp">${pr.experience_years ? pr.experience_years + ' yrs exp' : ''}</div>
         <div class="contrib-tags">${tags}</div>
       </div>`;
