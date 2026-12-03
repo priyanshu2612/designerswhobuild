@@ -549,6 +549,9 @@
     .post-source svg { flex-shrink:0; position:relative; top:1px; }
     .card-time:has(.hot-count:empty) { display:none; }
     .helpful-carousel { margin-top:4px; }
+    .trending-grid .card-author-row { flex-wrap:nowrap; align-items:baseline; overflow:hidden; }
+    .trending-grid .card-author { flex-shrink:0; white-space:nowrap; }
+    .trending-grid .card-author-role { flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .contrib-more { align-items:center; justify-content:center; text-align:center; background:#F3F5FA; border:1.5px dashed #C9D1E3; gap:6px; cursor:pointer; }
     .contrib-more-ic { width:52px; height:52px; border-radius:50%; background:#10192D; color:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:6px; }
     .contrib-more-t { font-size:18px; font-weight:600; color:#10192D; }
