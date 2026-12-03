@@ -295,7 +295,7 @@
   const SELFCARE = /mood|journal|calm|breath|mindful|meditat|wellness|habit|self[- ]?track|pomodoro|sleep|health|remind|focus|timer/i;
   let _helpN = {};
   // Fun is the first tab; "Useful" merges the old Utility + Productivity tabs.
-  // Fun is hand-ordered: Snake is always 4th, Vibe Village is always last (JoyGrid just before it).
+  // Fun is hand-ordered: EnginePawn is always 3rd, Snake 4th, Vibe Village is always last (JoyGrid just before it).
   const isSnake = n => /^Snake, redesigned/i.test(n.title);
   const isSatish = n => n.author === 'Satish Kumar';
   const isVibeV = n => /^Vibe Village/i.test(n.title);
@@ -312,10 +312,12 @@
         const fun = by('fun');
         const snake = fun.find(isSnake), satish = fun.find(isSatish);
         const vv = fun.find(isVibeV);
-        const rest = fun.filter(n => n !== snake && n !== satish && n !== vv);
-        const lead = pickDiverse(rest, 3);                                  // positions 1–3
+        const pawn = all.find(n => /^EnginePawn/i.test(n.title));            // Pallavi's chess app: always 3rd
+        const rest = fun.filter(n => n !== snake && n !== satish && n !== vv && n !== pawn);
+        const lead = pickDiverse(rest, pawn ? 2 : 3);                       // positions 1–2 (1–3 without EnginePawn)
         const mid = pickDiverse(rest.filter(n => !lead.includes(n)), 1);   // position 5
         picked = [...lead];
+        if (pawn) picked.push(pawn);                                        // position 3
         if (snake) picked.push(snake);                                      // position 4
         picked.push(...mid);
         if (satish) picked.push(satish);
