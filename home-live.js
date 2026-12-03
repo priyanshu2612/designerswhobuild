@@ -441,7 +441,11 @@
         <div class="contrib-exp">${pr.experience_years ? pr.experience_years + ' yrs exp' : ''}</div>
         <div class="contrib-tags">${tags}</div>
       </div>`;
-    }).join('');
+    }).join('') + `<div class="contributor-card contrib-more" onclick="switchTab('contributors')" role="button" tabindex="0">
+        <span class="contrib-more-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div class="contrib-more-t">See more</div>
+        <div class="contrib-more-s">Meet everyone building</div>
+      </div>`;
   }
 
   // ── Trending page: one ranked list of video-first cards ──
@@ -545,6 +549,10 @@
     .post-source svg { flex-shrink:0; position:relative; top:1px; }
     .card-time:has(.hot-count:empty) { display:none; }
     .helpful-carousel { margin-top:4px; }
+    .contrib-more { align-items:center; justify-content:center; text-align:center; background:#F3F5FA; border:1.5px dashed #C9D1E3; gap:6px; cursor:pointer; }
+    .contrib-more-ic { width:52px; height:52px; border-radius:50%; background:#10192D; color:#fff; display:flex; align-items:center; justify-content:center; margin-bottom:6px; }
+    .contrib-more-t { font-size:18px; font-weight:600; color:#10192D; }
+    .contrib-more-s { font-size:13px; color:#717684; }
     /* Spotlight: centred chips + a single centred card */
     .community-tab-row .community-tab:first-child { margin-left:auto; }
     .community-tab-row .community-tab:last-child { margin-right:auto; }
