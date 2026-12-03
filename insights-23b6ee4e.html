@@ -11,8 +11,22 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
   :root{--bg:#F5F7FB;--card:#fff;--ink:#10192D;--mut:#6B7790;--line:#E6EAF2;--blue:#3169ED;--blue2:#DCE6FD;--org:#FF8140;--grn:#1FA971;--r:16px}
-  @media (prefers-color-scheme:dark){:root{--bg:#0C111C;--card:#151C2C;--ink:#EEF2FA;--mut:#8D99B3;--line:#243049;--blue2:#1F2E57}}
+  :root{color-scheme:light}
   *{box-sizing:border-box}
+  .main-tabs{display:flex;gap:8px;margin-bottom:14px}
+  .main-tabs button{border:1px solid var(--line);background:var(--card);color:var(--mut);font:700 14px 'Outfit',sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer}
+  .main-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+  .p-g{background:#DDF5EA;color:#0E7A4F}.p-o{background:#FFE8D9;color:#B4521A}.p-b{background:var(--blue2);color:#2250C4}.p-x{background:#EEF1F6;color:var(--mut)}
+  .dir-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .dir-tools input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:500 14px 'Outfit',sans-serif;background:#fff;color:var(--ink)}
+  .dir-tools button{border:1px solid var(--line);background:#fff;color:var(--mut);font:600 13px 'Outfit',sans-serif;padding:8px 13px;border-radius:10px;cursor:pointer}
+  .dir-tools button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .scroll{overflow-x:auto}
+  .dir td,.dir th{text-align:left;padding-right:14px;white-space:nowrap}
+  .dir td:first-child{max-width:none;width:auto;overflow:visible}
+  .dir td.num,.dir th.num{text-align:right}
+  .dir td a{color:var(--blue);text-decoration:none}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:'Outfit',sans-serif}
   .wrap{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -70,11 +84,15 @@
     <div class="live"><span class="dot"></span><span><b id="liveNow">–</b> live now</span><span class="sm" id="liveSub"></span></div>
   </header>
 
+  <div class="main-tabs" id="mainTabs"><button data-v="stats" class="on">Stats</button><button data-v="dir">Directory</button></div>
+  <div id="viewStats">
   <div class="tabs" id="tabs">
     <button data-d="1">24 hours</button><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button>
   </div>
   <div class="note" id="note" style="display:none"></div>
   <div id="app"></div>
+  </div>
+  <div id="viewDir" style="display:none"></div>
 
   <footer>
     Anonymous counts only: no names, emails or IP addresses are recorded. Traffic tracking started when this page was created, so earlier visits aren't included.
@@ -205,6 +223,80 @@
     render(data);
   }
   load(); setInterval(load, 15000);
+
+  // ---------- Directory tab (public profile + build data only) ----------
+  let view = 'stats', dirData = null, dirSeg = 'builders', dirFilter = 'all', dirQ = '';
+  document.querySelectorAll('#mainTabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#mainTabs button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    view = b.dataset.v;
+    $('viewStats').style.display = view === 'stats' ? '' : 'none';
+    $('viewDir').style.display = view === 'dir' ? '' : 'none';
+    if (view === 'dir') loadDir();
+  });
+  const dt = s => s ? new Date(s).toLocaleDateString([], {day:'numeric', month:'short', year:'numeric'}) : '–';
+  const pill = (t, c) => `<span class="pill ${c}">${t}</span>`;
+
+  async function loadDir() {
+    const [pr, po] = await Promise.all([
+      sb.from('profiles').select('id,auth_id,name,handle,role,company,linkedin_url,created_at'),
+      sb.from('posts').select('id,profile_id,title,app_name,category,status,source,featured,views_count,live_url,created_at,reactions_teach_me,reactions_buy_this,reactions_use_this')
+    ]);
+    if (pr.error || po.error) { $('viewDir').innerHTML = `<div class="card err">Couldn't load: ${esc((pr.error || po.error).message)}</div>`; return; }
+    const sourced = new Set(po.data.filter(p => p.source).map(p => p.profile_id));
+    const cnt = {}; po.data.forEach(p => cnt[p.profile_id] = (cnt[p.profile_id] || 0) + 1);
+    const byId = Object.fromEntries(pr.data.map(p => [p.id, p]));
+    const builders = pr.data.map(p => ({...p, posts: cnt[p.id] || 0, claimed: !!p.auth_id, seeded: !p.auth_id || sourced.has(p.id)}));
+    dirData = { builders, posts: po.data.map(p => ({...p, author: byId[p.profile_id]?.name || '–'})) };
+    renderDir();
+  }
+
+  function renderDir() {
+    if (!dirData) return;
+    const B = dirData.builders, P = dirData.posts;
+    const seeded = B.filter(b => b.seeded), claimedSeeded = seeded.filter(b => b.claimed);
+    const users = B.filter(b => b.claimed), own = users.filter(b => !b.seeded);
+    const q = dirQ.toLowerCase();
+    const seg = (k, l, n) => `<button data-s="${k}" class="${dirSeg === k ? 'on' : ''}">${l} (${n})</button>`;
+    let body = '';
+    if (dirSeg === 'builders') {
+      const list = B.filter(b => (dirFilter === 'all' || (dirFilter === 'seeded' && b.seeded && !b.claimed) || (dirFilter === 'claimed' && b.seeded && b.claimed) || (dirFilter === 'native' && !b.seeded))
+        && (!q || (b.name + ' ' + (b.role || '') + ' ' + (b.company || '')).toLowerCase().includes(q)));
+      const f = (k, l) => `<button data-f="${k}" class="${dirFilter === k ? 'on' : ''}">${l}</button>`;
+      body = `<div class="dir-tools">${f('all', 'All')}${f('seeded', 'Seeded · unclaimed')}${f('claimed', 'Seeded · claimed')}${f('native', 'Joined on their own')}</div>
+      <div class="card scroll"><table class="dir"><thead><tr><th>Name</th><th>Role</th><th>Type</th><th>Claimed?</th><th class="num">Builds</th><th>LinkedIn</th><th>Added</th></tr></thead><tbody>
+      ${list.length ? list.map(b => `<tr><td><b>${esc(b.name)}</b></td><td>${esc([b.role, b.company].filter(Boolean).join(' · ') || '–')}</td>
+        <td>${b.seeded ? pill('Seeded', 'p-o') : pill('Joined themselves', 'p-b')}</td>
+        <td>${b.seeded ? (b.claimed ? pill('Claimed', 'p-g') : pill('Not yet', 'p-x')) : pill('n/a', 'p-x')}</td>
+        <td class="num">${b.posts}</td><td>${b.linkedin_url ? `<a href="${esc(b.linkedin_url)}" target="_blank" rel="noopener">Open</a>` : '–'}</td><td>${dt(b.created_at)}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">No matches</td></tr>'}
+      </tbody></table></div>`;
+    } else if (dirSeg === 'users') {
+      const list = users.filter(b => !q || (b.name + ' ' + (b.role || '')).toLowerCase().includes(q));
+      body = `<div class="note">Registered users = profiles linked to a sign-in account. Emails and login details are deliberately not shown here.</div>
+      <div class="card scroll"><table class="dir"><thead><tr><th>Name</th><th>Role</th><th>Type</th><th class="num">Builds</th><th>Joined</th></tr></thead><tbody>
+      ${list.length ? list.map(b => `<tr><td><b>${esc(b.name)}</b></td><td>${esc([b.role, b.company].filter(Boolean).join(' · ') || '–')}</td>
+        <td>${b.seeded ? pill('Claimed a seeded profile', 'p-g') : pill('Signed up', 'p-b')}</td><td class="num">${b.posts}</td><td>${dt(b.created_at)}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">None</td></tr>'}
+      </tbody></table></div>`;
+    } else {
+      const list = P.filter(p => !q || ((p.title || '') + ' ' + (p.app_name || '') + ' ' + p.author).toLowerCase().includes(q));
+      body = `<div class="card scroll"><table class="dir"><thead><tr><th>Build</th><th>Creator</th><th>Category</th><th>Source</th><th>Status</th><th class="num">Views</th><th class="num">Reactions</th><th>Posted</th></tr></thead><tbody>
+      ${list.length ? list.map(p => `<tr><td><b>${p.live_url ? `<a href="${esc(p.live_url)}" target="_blank" rel="noopener">${esc(p.app_name || p.title)}</a>` : esc(p.app_name || p.title)}</b>${p.featured ? ' ' + pill('Featured', 'p-b') : ''}</td><td>${esc(p.author)}</td><td>${esc(p.category || '–')}</td>
+        <td>${p.source ? pill(esc(p.source), 'p-o') : pill('Posted by creator', 'p-b')}</td><td>${esc(p.status || '–')}</td><td class="num">${fmt(p.views_count || 0)}</td>
+        <td class="num">${fmt((p.reactions_teach_me || 0) + (p.reactions_buy_this || 0) + (p.reactions_use_this || 0))}</td><td>${dt(p.created_at)}</td></tr>`).join('') : '<tr><td colspan="8" class="empty">No matches</td></tr>'}
+      </tbody></table></div>`;
+    }
+    $('viewDir').innerHTML = `
+      <div class="grid g4" style="margin-bottom:14px">
+        ${kpi(B.length, 'Builders / profiles')}
+        ${kpi(seeded.length, 'Seeded profiles', `${claimedSeeded.length} claimed · ${seeded.length - claimedSeeded.length} not yet`)}
+        ${kpi(users.length, 'Registered users', `${own.length} signed up themselves`)}
+        ${kpi(P.length, 'Builds')}
+      </div>
+      <div class="dir-tools" id="segs">${seg('builders', 'Builders', B.length)}${seg('users', 'Users', users.length)}${seg('posts', 'Posts', P.length)}
+        <input id="dq" placeholder="Search…" value="${esc(dirQ)}"></div>${body}`;
+    document.querySelectorAll('#segs button').forEach(b => b.onclick = () => { dirSeg = b.dataset.s; renderDir(); });
+    document.querySelectorAll('.dir-tools button[data-f]').forEach(b => b.onclick = () => { dirFilter = b.dataset.f; renderDir(); });
+    const inp = $('dq'); inp.oninput = () => { dirQ = inp.value; const p = inp.selectionStart; renderDir(); const n = $('dq'); n.focus(); n.setSelectionRange(p, p); };
+  }
 </script>
 </body>
 </html>
