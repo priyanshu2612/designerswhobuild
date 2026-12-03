@@ -1082,35 +1082,44 @@
   .vibe-scroll::-webkit-scrollbar { display: none; }
   .vibe-card {
     position: relative;
-    width: 160px;
-    height: 190px;
+    width: 190px;
+    aspect-ratio: 618 / 706;
     border-radius: 20px;
     flex-shrink: 0;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 20px 12px 20px;
+    padding: 14px 10px;
     box-sizing: border-box;
     overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-color: #86C8FD;
   }
-  .vibe-art { width: 88px; height: 88px; flex-shrink: 0; margin-bottom: 10px; }
   .vibe-title {
-    margin-top: auto;
-    font-size: 18px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: 27px;
+    line-height: 1.02;
+    text-align: center;
+    letter-spacing: -0.3px;
+  }
+  .vibe-title span { display: block; }
+  .vibe-title span:first-child { color: #0A7CEB; }
+  .vibe-title span:last-child { color: #fff; text-shadow: 0 1px 8px rgba(10,100,200,0.35); }
+  .vibe-count {
+    position: absolute;
+    left: 50%; bottom: 10px; transform: translateX(-50%);
+    font-size: 12px;
     font-weight: 600;
     color: #10192D;
+    background: rgba(255,255,255,0.88);
+    padding: 3px 10px;
+    border-radius: 999px;
     font-family: 'Outfit', sans-serif;
-    text-align: center;
-    line-height: 1.2;
-    margin-bottom: 3px;
-  }
-  .vibe-count {
-    font-size: 14px;
-    font-weight: 400;
-    color: #596378;
-    font-family: 'Outfit', sans-serif;
-    text-align: center;
+    white-space: nowrap;
   }
   .tag-pill {
     display: inline-flex;
@@ -3238,38 +3247,22 @@
 
   <div class="vibe-scroll">
 
-    <!-- Freshly baked -->
-    <div class="vibe-card" style="background:#EDF0FF;" onclick="openVibePage('Freshly baked')">
-      <svg class="vibe-art" viewBox="0 0 100 100" aria-hidden="true">
-        <defs><linearGradient id="vg1" gradientUnits="userSpaceOnUse" x1="12" y1="12" x2="88" y2="88"><stop offset="0" stop-color="#3169ED"/><stop offset="1" stop-color="#8FB5FF"/></linearGradient></defs>
-        <g fill="url(#vg1)"><circle cx="35" cy="35" r="24"/><circle cx="65" cy="35" r="24"/><circle cx="35" cy="65" r="24"/><circle cx="65" cy="65" r="24"/></g>
-        <path d="M50 33 L55 45 L67 50 L55 55 L50 67 L45 55 L33 50 L45 45Z" fill="#EDF0FF"/>
-      </svg>
-      <div class="vibe-title">Freshly baked</div>
-      <div class="vibe-count">12 builds</div>
+    <!-- Weird only -->
+    <div class="vibe-card" style="background-image:url(vibe-weird.webp);" onclick="openVibePage('Weird only')">
+      <div class="vibe-title"><span>Weird</span><span>only</span></div>
+      <div class="vibe-count">9 builds</div>
     </div>
 
     <!-- Surprise me -->
-    <div class="vibe-card" style="background:#FFF4E6;" onclick="openVibePage('Surprise me')">
-      <svg class="vibe-art" viewBox="0 0 100 100" aria-hidden="true">
-        <defs><linearGradient id="vg2" gradientUnits="userSpaceOnUse" x1="12" y1="12" x2="88" y2="88"><stop offset="0" stop-color="#F08A24"/><stop offset="1" stop-color="#FFC98A"/></linearGradient></defs>
-        <g fill="url(#vg2)">
-          <path d="M46 14 C49 38 60 49 84 52 C60 55 49 66 46 90 C43 66 32 55 8 52 C32 49 43 38 46 14Z"/>
-          <path d="M82 8 C83 15 86 18 93 19 C86 20 83 23 82 30 C81 23 78 20 71 19 C78 18 81 15 82 8Z"/>
-        </g>
-      </svg>
-      <div class="vibe-title">Surprise me</div>
+    <div class="vibe-card" style="background-image:url(vibe-surprise.webp);" onclick="openVibePage('Surprise me')">
+      <div class="vibe-title"><span>Surprise</span><span>me</span></div>
       <div class="vibe-count">28 builds</div>
     </div>
 
-    <!-- Weird builds only -->
-    <div class="vibe-card" style="background:#E8F7EF;" onclick="openVibePage('Weird only')">
-      <svg class="vibe-art" viewBox="0 0 100 100" aria-hidden="true">
-        <defs><linearGradient id="vg3" gradientUnits="userSpaceOnUse" x1="12" y1="12" x2="88" y2="88"><stop offset="0" stop-color="#2FA36B"/><stop offset="1" stop-color="#8BD9B1"/></linearGradient></defs>
-        <g fill="url(#vg3)"><circle cx="50" cy="50" r="26"/><circle cx="50" cy="19" r="13"/><circle cx="72" cy="28" r="13"/><circle cx="81" cy="50" r="13"/><circle cx="72" cy="72" r="13"/><circle cx="50" cy="81" r="13"/><circle cx="28" cy="72" r="13"/><circle cx="19" cy="50" r="13"/><circle cx="28" cy="28" r="13"/></g>
-      </svg>
-      <div class="vibe-title">Weird only</div>
-      <div class="vibe-count">9 builds</div>
+    <!-- Games & more -->
+    <div class="vibe-card" style="background-image:url(vibe-games.webp);" onclick="openVibePage('Games &amp; more')">
+      <div class="vibe-title"><span>Games</span><span>&amp; more</span></div>
+      <div class="vibe-count">12 builds</div>
     </div>
 
   </div>
@@ -4072,7 +4065,7 @@ Download now for free : pasteryapp.xyz</div>
   <!-- Vibe Browse page -->
   <div id="view-vibe" class="tab-view hidden">
     <div class="inner-page-header" style="display:flex;align-items:center;gap:12px;">
-      <div class="inner-page-title" id="vibePageTitle">Freshly baked</div>
+      <div class="inner-page-title" id="vibePageTitle">Weird only</div>
     </div>
     <div class="inner-page-tabs" id="vibeSubtabs"></div>
     <div class="preview-toggle-bar">
@@ -5217,7 +5210,7 @@ Download now for free : pasteryapp.xyz</div>
 
   // ── Vibe page ────────────────────────────────────
   const _vibeData = {
-    'Freshly baked': [
+    'Games & more': [
       { key:'screenflow', rank:1,  rankColor:'#FF8140', img:'https://ik.imagekit.io/424h6me27c/images.png',             name:'ScreenFlow',    status:'live', desc:'Record your screen with one tap',                   meta:'iOS app · 2h ago',  hot:'+24', author:'Arjun',     role:'Product Designer · Swiggy',     previewImg:'https://ik.imagekit.io/424h6me27c/1769139467912.jpeg' },
       { key:'clipt',      rank:2,  rankColor:'#EFB351', img:'https://ik.imagekit.io/424h6me27c/1769139467912.jpeg',     name:'Clipt',         status:'live', desc:'Clipboard history for iPhone',                   meta:'iOS app · 5h ago',  hot:'+14', author:'Gowtham',   role:'Product Designer · CRED',       previewImg:'https://ik.imagekit.io/424h6me27c/1773811274487.jpeg' },
       { key:'pastery',    rank:3,  rankColor:'#596378', img:'https://ik.imagekit.io/424h6me27c/1757355199034.jpeg',     name:'Pastery',       status:'live', desc:'Single-hotkey clipboard recall for macOS',       meta:'macOS · 12h ago',   hot:'+21', author:'Priyanshu', role:'Product Designer · Zomato',     previewImg:null },
@@ -5238,9 +5231,9 @@ Download now for free : pasteryapp.xyz</div>
     ],
   };
 
-  const _vibeLabels = ['Freshly baked', 'Surprise me', 'Weird only'];
+  const _vibeLabels = ['Weird only', 'Surprise me', 'Games & more'];
   let _vibePreviewOn = false;
-  let _currentVibeTab = 'Freshly baked';
+  let _currentVibeTab = 'Weird only';
 
   function openVibePage(label) {
     const currentTab = document.body.getAttribute('data-tab') || 'home';
@@ -7086,7 +7079,7 @@ Download now for free : pasteryapp.xyz</div>
     initAuth();
   });
 </script>
-<script src="home-live.js?v=35"></script>
+<script src="home-live.js?v=36"></script>
 <script src="track.js?v=1"></script>
 </body>
 </html>

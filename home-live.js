@@ -8,7 +8,7 @@
    • Builds of the day . top 6 scored VIDEO posts, one per author.
    • Thoughtfully built  by helpful_tags; gaps are filled by keyword match
                          (self-care) and then by best remaining posts.
-   • What's your vibe? . Freshly baked = newest · Surprise me = daily
+   • What's your vibe? . Weird only · Surprise me = daily · Games & more
                          seeded shuffle · Weird only = games / interactive /
                          fun / emoji titles.
    • Spotlight ......... EVERY post, best first; chips filter by category.
@@ -364,16 +364,17 @@
 
   function buildVibes(all) {
     const day = new Date().toISOString().slice(0, 10);
-    const fresh = [...all].sort((a, b) => new Date(b.created) - new Date(a.created)).slice(0, 12);
     const surprise = shuffle(all, day).slice(0, 10);
-    let weird = all.filter(n => n.tags.includes('fun') || n.postCats.includes('Game') ||
-      /game|interactive|figma plugin/i.test(n.category) || /\p{Extended_Pictographic}/u.test(n.title));
+    const isGame = n => n.postCats.includes('Game') || /game/i.test(n.category) || /\bgame\b/i.test(n.title);
+    const games = all.filter(isGame);
+    const gamesMore = games.concat(all.filter(n => !isGame(n) && n.tags.includes('fun'))).slice(0, 12);   // "& more": other playful builds fill it out
+    let weird = all.filter(n => !isGame(n) && (n.tags.includes('fun') || /interactive|figma plugin/i.test(n.category) || /\p{Extended_Pictographic}/u.test(n.title)));
     if (weird.length < 3) weird = weird.concat(all.filter(n => !weird.includes(n)).slice(-(3 - weird.length)));
-    const sets = { 'Freshly baked': demote(fresh), 'Surprise me': demote(surprise), 'Weird only': demote(weird) };
+    const sets = { 'Weird only': demote(weird), 'Surprise me': demote(surprise), 'Games & more': demote(gamesMore) };
     Object.keys(sets).forEach(k => { _vibeData[k] = sets[k].map((n, i) => legacyObj(n, i + 1)); });
     document.querySelectorAll('.vibe-card').forEach(card => {
-      const label = (card.querySelector('.vibe-title') || {}).textContent;
-      const set = sets[label];
+      const m = /openVibePage\('([^']+)'\)/.exec((card.getAttribute('onclick') || '').replace(/&amp;/g, '&'));
+      const set = m && sets[m[1]];
       if (!set) return;
       const c = card.querySelector('.vibe-count');
       if (c) c.textContent = set.length + (set.length === 1 ? ' build' : ' builds');
