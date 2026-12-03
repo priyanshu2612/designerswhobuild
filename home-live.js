@@ -320,6 +320,9 @@
         picked.push(...mid);
         if (satish) picked.push(satish);
         if (vv) picked.push(vv);                                            // Vibe Village always last
+        // Owner's swap: Chandi Agarwal's and Rhea Thampy's builds trade places (when both are in the list)
+        const ci = picked.findIndex(n => n.author === 'Chandi Agarwal'), ri = picked.findIndex(n => n.author === 'Rhea Thampy');
+        if (ci > -1 && ri > -1) { [picked[ci], picked[ri]] = [picked[ri], picked[ci]]; }
       } else {
         picked = pickDiverse(by(t), 6);
       }
