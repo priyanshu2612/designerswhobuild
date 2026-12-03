@@ -72,7 +72,7 @@
   }
   const hasRealIcon = n => !!n.raw.thumbnail_url;
 
-  const avatarImg = n => `<img src="${esc(n.avatar || _AVATAR_FB)}" onerror="_onAvatarErr(this)" alt="">`;
+  const avatarImg = n => `<img src="${esc(n.avatar || _initialsAvatar(n.author))}" data-name="${esc(n.author)}" onerror="_onAvatarErr(this)" alt="">`;
   const GRADS = [
     'linear-gradient(135deg,#2D1B4E 0%,#1a1030 100%)',
     'linear-gradient(135deg,#12324A 0%,#0b1c2b 100%)',
@@ -424,18 +424,21 @@
       if (!g.has(k)) g.set(k, { profile: n.profile, posts: [], score: 0 });
       const e = g.get(k); e.posts.push(n); e.score += n.score;
     });
-    const ranked = demote([...g.values()].sort((a, b) => b.posts.length - a.posts.length || b.score - a.score), e => e.profile.name).slice(0, 8);
+    const sortedAll = demote([...g.values()].sort((a, b) => b.posts.length - a.posts.length || b.score - a.score), e => e.profile.name);
+    // Owner's pick: Gowtham Oleti is always #1; everyone else keeps their order below him
+    const top = sortedAll.find(e => e.profile.name === 'Gowtham Oleti');
+    const ranked = (top ? [top, ...sortedAll.filter(e => e !== top)] : sortedAll).slice(0, 8);
     const bg = ['#F0E9E0', '#F5E7EE', '#E8EDF7', '#EBF0E8', '#E8F2ED', '#EFE8F5', '#F5EDE3', '#E8EBF5'];
     const rc = ['#FF8140', '#EFB351', '#596378'];
     row.innerHTML = ranked.map((e, i) => {
       const pr = e.profile, cats = {};
       e.posts.forEach(p => { cats[p.category] = (cats[p.category] || 0) + 1; });
-      const tags = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 2)
+      const tags = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, pr.experience_years ? 1 : 2)   // exp pill + top category keeps one tidy row
         .map(([c, k]) => `<span class="ctag">${k} ${esc(c)}</span>`).join('');
       return `<div class="contributor-card" onclick="viewProfile('${pr.id}')" style="cursor:pointer;background:${bg[i % bg.length]};">
         <div class="contrib-av-wrap">
           <span class="rank-badge" style="color:${rc[i] || '#293142'}">#${i + 1}</span>
-          <img class="contrib-avatar" src="${esc(pr.avatar_url || _AVATAR_FB)}" onerror="_onAvatarErr(this)" alt="">
+          <img class="contrib-avatar" src="${esc(pr.avatar_url || _initialsAvatar(pr.name))}" data-name="${esc(pr.name)}" onerror="_onAvatarErr(this)" alt="">
           <div class="contrib-sticker">
             <img src="https://ik.imagekit.io/424h6me27c/Frame%202147207780.png" alt="">
             <div class="sticker-count"><span class="sticker-num">${String(e.posts.length).padStart(2, '0')}</span><span class="sticker-lbl">${e.posts.length === 1 ? 'BUILD' : 'BUILDS'}</span></div>
@@ -443,8 +446,7 @@
         </div>
         <div class="contrib-name">${esc(pr.name)}</div>
         ${_roleLines(pr.role, pr.company)}
-        <div class="contrib-exp">${pr.experience_years ? pr.experience_years + ' yrs exp' : ''}</div>
-        <div class="contrib-tags">${tags}</div>
+        <div class="contrib-tags"><div class="ctag-row">${pr.experience_years ? `<span class="ctag ctag-exp">${esc(pr.experience_years)} yrs exp</span>` : ''}${tags}</div></div>
       </div>`;
     }).join('') + `<div class="contributor-card contrib-more" onclick="switchTab('contributors')" role="button" tabindex="0">
         <span class="contrib-more-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -554,6 +556,20 @@
     .post-source svg { flex-shrink:0; position:relative; top:1px; }
     .card-time:has(.hot-count:empty) { display:none; }
     .helpful-carousel { margin-top:4px; }
+    /* Founding contributors (home) — clean hierarchy: name > role > company, then a divider and one pill row */
+    .contributors-row .contributor-card { padding-bottom: 16px; }
+    .contributors-row .contrib-av-wrap + .contrib-name + .contrib-role { margin-bottom:0; }
+    .contributors-row .contrib-name { margin-bottom:0; }
+    .contributors-row .contrib-tags::before { content:''; display:block; }
+    .contributors-row .contrib-name { font-size:18px; font-weight:600; margin-top:18px; }
+    .contributors-row .contrib-role { font-size:14px; font-weight:500; color:#4A5368; margin-top:4px; -webkit-line-clamp:1; }
+    .contributors-row .contrib-role.contrib-co { font-size:13px; font-weight:400; color:#8A91A3; margin-top:1px; margin-bottom:14px; -webkit-line-clamp:1; }
+    .contributors-row .contrib-tags { margin-top:auto; padding:12px 0 0; border-top:1px solid rgba(16,25,45,0.08); justify-content:center; }
+    .contributors-row .contributor-card > .contrib-tags { margin-top:auto; }
+    .contributors-row .contrib-tags { position:relative; top:0; }
+    .contributors-row .ctag-row { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+    .contributors-row .ctag { font-size:12px; font-weight:500; padding:4px 9px; border-radius:999px; white-space:nowrap; }
+    .contributors-row .ctag-exp { background:transparent; color:#596378; border-color:rgba(16,25,45,0.16); }
     .trending-grid .card-author-row { flex-wrap:nowrap; align-items:baseline; overflow:hidden; }
     .trending-grid .card-author { flex-shrink:0; white-space:nowrap; }
     .trending-grid .card-author-role { flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -608,7 +624,7 @@
         <div class="dsc-grab"></div>
         <h3 id="dscTitle">A quick, honest note 👋</h3>
         <ul>
-          <li>This is <b>mostly gathered from LinkedIn</b>, by hand.</li>
+          <li>The content you see is <b>mostly gathered from LinkedIn</b>, by hand.</li>
           <li>A few <b>mistakes may have slipped in</b>. They’re honest ones, never intentional.</li>
           <li>It’s a sincere attempt to bring everything designers build <b>onto one platform</b>.</li>
           <li>Want something <b>removed or corrected</b>? Tell me via <b>Menu (☰) → Share feedback</b>.</li>

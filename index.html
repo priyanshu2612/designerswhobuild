@@ -217,7 +217,17 @@
 
   // Generic person avatar shown when a profile photo fails to load
   const _AVATAR_FB = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23EEF3FD'/%3E%3Ccircle cx='50' cy='36' r='19' fill='%23AFC7FD'/%3E%3Cpath d='M14 90c0-19.9 16.1-36 36-36s36 16.1 36 36' fill='%23AFC7FD'/%3E%3C/svg%3E";
-  function _onAvatarErr(img) { img.onerror = null; img.src = _AVATAR_FB; }
+  // Initials avatar for people without a photo: soft two-tone gradient (picked from their name) + white initials
+  const _AV_PAL = [['#E3EAFD','#C4D3FA','#2F4FB8'],['#FCE3EA','#F6C3D3','#A8365F'],['#FDEBDB','#F9D2AE','#A85A1C'],['#DAF4E8','#B8E8D0','#1D7552'],['#EAE2FC','#D1C2F7','#5835AA'],['#DBEEFC','#B9DDF8','#1D679F'],['#FCF2D6','#F7E2A8','#8A6410'],['#E1E5FC','#C6CEF8','#3C48A8']];
+  function _initialsAvatar(name) {
+    const parts = String(name || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+    const ini = ((parts[0] || '?')[0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+    let h = 0; for (const ch of String(name || '')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    const [a, b, ink] = _AV_PAL[h % _AV_PAL.length];
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0.7' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/><text x='50' y='52' text-anchor='middle' dominant-baseline='central' font-family='Outfit,Helvetica,Arial,sans-serif' font-weight='600' font-size='${ini.length > 1 ? 30 : 36}' fill='${ink}' letter-spacing='0.5'>${ini.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  function _onAvatarErr(img) { img.onerror = null; img.src = img.dataset.name ? _initialsAvatar(img.dataset.name) : _AVATAR_FB; }
 
   // Category → placeholder icon URL
   const _catIconMap = [
@@ -496,15 +506,16 @@
   }
   .hero-sub {
     font-family: 'Outfit', sans-serif;
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 400;
-    color: rgba(255,255,255,0.7);
-    line-height: 1.6;
+    color: #fff;
+    line-height: 1.55;
     text-align: center;
     margin: 0 0 28px;
   }
   .hero-sub em {
     font-style: italic;
+    font-weight: 400;
     font-family: 'Playfair Display', serif;
   }
   .btn-outline-hero {
@@ -696,6 +707,10 @@
     padding: 0 16px;
   }
   .trending-scroll::-webkit-scrollbar { display: none; }
+  /* more breathing room between the Trending cards and the wave banner below */
+  .trending-scroll + img { margin-top: 64px !important; }
+  /* ...and the same extra room below the banner, above "All builds from the community" */
+  .nebuild-section .nebuild-heading { padding-top: 48px !important; }
   .trending-grid {
     display: grid;
     grid-auto-columns: 280px;            /* columns appear only as cards need them (no empty space on the right) */
@@ -1418,6 +1433,8 @@
   .post-tag-wip { background: #FFF4E6; color: #FF8C00; }
   .post-tag-type { background: #F2F4F7; color: #454C5F; }
   .post-tech-icons { display: flex; align-items: center; }
+  /* tool logos are not shown in the chip (they often failed to load) — just "N tools used" */
+  .post-tech-icons { display: none !important; }
   .post-tech-dot {
     width: 20px;
     height: 20px;
@@ -1871,6 +1888,14 @@
     font-family: 'Outfit', sans-serif; transition: background 0.15s, color 0.15s;
   }
   .inner-page-tab.active { background: #F2F4F7; color: #10192D; font-weight: 600; }
+  /* Vibe page tabs: same pill look as the homepage tabs, left-aligned */
+  .vibe-tabs { gap: 8px; padding: 28px 16px 14px; }
+  .vibe-tabs .inner-page-tab { padding: 8px 12px; }
+  .vibe-tabs .inner-page-tab {
+    background: #fff; border: 1.5px solid #DDE2EC; color: #596378;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .vibe-tabs .inner-page-tab.active { background: #10192D; border-color: #10192D; color: #fff; font-weight: 600; box-shadow: 0 3px 10px rgba(16,25,45,0.22); }
   .inner-page-cards { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
   .inner-page-cards .project-card { width: 100%; }
   .contrib-page-cards {
@@ -1884,19 +1909,17 @@
     min-width: 0;
     box-sizing: border-box;
   }
+  /* "Joined today" — quiet line under the company, with a green dot */
   .cp-joined-tag {
-    display: inline-block;
-    background: rgba(255,255,255,0.9);
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 11px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px;
     font-weight: 500;
-    color: #596378;
+    color: #1B8C5D;
     white-space: nowrap;
     font-family: 'Outfit', sans-serif;
-    letter-spacing: 0.2px;
-    margin-bottom: 12px;
+    background: none; padding: 0; margin: 4px 0 0;
   }
+  .cp-joined-tag::before { content:''; width:6px; height:6px; border-radius:50%; background:#1FA971; flex-shrink:0; }
   /* Full-width horizontal card (Top 10, Just Joined, Community) */
   .contrib-page-cards .cp-top10-card,
   .contrib-page-cards .cp-fullrow-card {
@@ -1963,6 +1986,14 @@
     justify-content: flex-start;
     margin-top: 8px;
   }
+
+  /* Community cards: same clean hierarchy as the homepage contributors (name > role > company, divider, pills) */
+  .contrib-page-cards .contrib-role { font-size:14px; font-weight:500; color:#4A5368; margin-top:4px; -webkit-line-clamp:1; text-align:left; }
+  .contrib-page-cards .contrib-role.contrib-co { font-size:13px; font-weight:400; color:#8A91A3; margin-top:1px; -webkit-line-clamp:1; }
+  .contrib-page-cards .contrib-tags { margin-top:10px; padding:10px 0 0; border-top:1px solid rgba(16,25,45,0.08); justify-content:flex-start; }
+  .contrib-page-cards .ctag-row { display:flex; flex-wrap:wrap; gap:6px; }
+  .contrib-page-cards .ctag { font-size:12px; font-weight:500; padding:4px 9px; border-radius:999px; white-space:nowrap; }
+  .contrib-page-cards .ctag-exp { background:transparent; color:#596378; border-color:rgba(16,25,45,0.16); }
 
   /* ── Auth Modal ───────────────────────────────── */
   #authModal {
@@ -2373,11 +2404,13 @@
   }
   .tools-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
   .tools-sheet-title { font-size: 17px; font-weight: 700; color: #10192D; font-family: 'Outfit',sans-serif; }
-  .tools-sheet-list { display: flex; flex-direction: column; gap: 14px; }
-  .tools-sheet-item { display: flex; align-items: center; gap: 12px; }
+  .tools-sheet-list { display: flex; flex-direction: column; gap: 0; }
+  .tools-sheet-item { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #EDF0F5; }
+  .tools-sheet-item:last-child { border-bottom: none; }
+  .tools-sheet-item:not(:has(.tools-sheet-icon))::before { content:''; width:7px; height:7px; border-radius:50%; background:#3169ED; flex-shrink:0; }
   .tools-sheet-icon { width: 40px; height: 40px; border-radius: 0; overflow: hidden; flex-shrink: 0; background: transparent; display: flex; align-items: center; justify-content: center; }
   .tools-sheet-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .tools-sheet-name { font-size: 15px; font-weight: 600; color: #10192D; font-family: 'Outfit',sans-serif; }
+  .tools-sheet-name { font-size: 16px; font-weight: 500; color: #10192D; font-family: 'Outfit',sans-serif; }
 
   /* ── Header profile button ────────────────────── */
   .header-profile-btn {
@@ -2473,6 +2506,14 @@
   /* ── Contributors/Community sub-tabs ────────────── */
   .contrib-subtabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 0 10px 14px; }
   .contrib-subtabs::-webkit-scrollbar { display: none; }
+  /* Community tabs share the look of the homepage tabs (Fun / Useful / Self-care) */
+  .contrib-subtabs { gap: 10px; }
+  .contrib-subtabs { padding-left: 16px; padding-right: 16px; }   /* left-aligned with the page title */
+  .contrib-subtabs .inner-page-tab {
+    background: #fff; border: 1.5px solid #DDE2EC; color: #596378;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .contrib-subtabs .inner-page-tab.active { background: #10192D; border-color: #10192D; color: #fff; font-weight: 600; box-shadow: 0 3px 10px rgba(16,25,45,0.22); }
 
   /* ── Contributor meta lines (joined / exp) ───────── */
   .contrib-meta-lines { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
@@ -4040,9 +4081,8 @@ Download now for free : pasteryapp.xyz</div>
       <div class="inner-page-title">Community</div>
     </div>
     <div class="contrib-subtabs" id="contribSubtabs">
-      <button class="inner-page-tab active" onclick="setContribTab('top10',this)">Top 10</button>
+      <button class="inner-page-tab active" onclick="setContribTab('all',this)">All</button>
       <button class="inner-page-tab" onclick="setContribTab('new',this)">Just joined</button>
-      <button class="inner-page-tab" onclick="setContribTab('all',this)">Community</button>
     </div>
     <div class="contrib-page-cards" id="contribPageCards"></div>
     <div class="bottom-pad"></div>
@@ -4065,10 +4105,10 @@ Download now for free : pasteryapp.xyz</div>
 
   <!-- Vibe Browse page -->
   <div id="view-vibe" class="tab-view hidden">
-    <div class="inner-page-header" style="display:flex;align-items:center;gap:12px;">
+    <div class="inner-page-header" style="display:none;">
       <div class="inner-page-title" id="vibePageTitle">Weird only</div>
     </div>
-    <div class="inner-page-tabs" id="vibeSubtabs"></div>
+    <div class="inner-page-tabs vibe-tabs" id="vibeSubtabs"></div>
     <div class="preview-toggle-bar">
       <span class="preview-toggle-label">Preview product images</span>
       <div class="preview-toggle-switch" id="vibePreviewToggle" onclick="toggleVibePreview(this)">
@@ -4296,7 +4336,7 @@ Download now for free : pasteryapp.xyz</div>
     <div class="nav-tab active" id="nav-home" onclick="switchTab('home')">
       <div class="nav-tab-icon">
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-          <path class="nav-icon-fill" d="M2 9.5L11 2L20 9.5V20H14V14H8V20H2V9.5Z" fill="#3169ED"/>
+          <path class="nav-icon-stroke" d="M3 10L11 3L19 10V19H14V13.5H8V19H3V10Z" stroke="#3169ED" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div class="nav-tab-label">Home</div>
@@ -4781,8 +4821,8 @@ Download now for free : pasteryapp.xyz</div>
 
   function updateNavIcons(active) {
     const BLUE = '#3169ED', GREY = '#8492A6';
-    const homeP = document.querySelector('#nav-home .nav-icon-fill');
-    if (homeP) homeP.setAttribute('fill', active === 'home' ? BLUE : GREY);
+    document.querySelectorAll('#nav-home .nav-icon-stroke').forEach(p =>
+      p.setAttribute('stroke', active === 'home' ? BLUE : GREY));
     document.querySelectorAll('#nav-trending .nav-icon-stroke').forEach(p =>
       p.setAttribute('stroke', active === 'trending' ? BLUE : GREY));
     document.querySelectorAll('#nav-feed .nav-icon-fill').forEach(p =>
@@ -5350,7 +5390,7 @@ Download now for free : pasteryapp.xyz</div>
     </div>`;
   }
 
-  let _contribTab = 'top10';
+  let _contribTab = 'all';
   let _contribCache = null; // cached Supabase profile+post data
 
   // Convert Supabase profile row → card shape used by the renderer
@@ -5384,6 +5424,8 @@ Download now for free : pasteryapp.xyz</div>
       joined,
       exp:       p.experience_years != null ? p.experience_years : 0,
       hasPosts:  posts.length > 0,
+      organic:   !!p.auth_id && !posts.some(r => r.source),   // signed up on their own (not a seeded profile)
+      isOwner:   p.id === '11111111-0000-0000-0000-000000000001',
       rank:      rank || 0,
       rankColor: rankColor || '#A07846',
     };
@@ -5398,7 +5440,7 @@ Download now for free : pasteryapp.xyz</div>
       container.innerHTML = '<div style="padding:32px 16px;text-align:center;color:#8492A6;font-family:Outfit,sans-serif;font-size:14px;">Loading…</div>';
       const [{ data: profiles }, { data: postRows }] = await Promise.all([
         sb.from('profiles').select('*').not('role', 'is', null).order('created_at', { ascending: false }),
-        sb.from('posts').select('profile_id, status, category'),
+        sb.from('posts').select('profile_id, status, category, source'),
       ]);
       _contribCache = { profiles: profiles || [], postRows: postRows || [] };
     }
@@ -5423,9 +5465,11 @@ Download now for free : pasteryapp.xyz</div>
     if (_contribTab === 'top10') {
       cards = source.filter(c => c.hasPosts).sort((a,b) => a.rank - b.rank).slice(0,10);
     } else if (_contribTab === 'new') {
-      cards = [...source].sort((a,b) => a.joinedDays - b.joinedDays);
+      // Just joined: the owner's own card + people who signed up on their own (seeded profiles are left out)
+      cards = source.filter(c => c.isOwner || c.organic)
+        .sort((a,b) => (b.isOwner - a.isOwner) || (a.joinedDays - b.joinedDays));
     } else {
-      cards = [...source].sort((a,b) => a.joinedDays - b.joinedDays);
+      cards = [...source].sort((a,b) => a.rank - b.rank);   // Community: most builds first
     }
 
     const bgPalette = ['#F0E9E0','#F5E7EE','#E8EDF7','#EBF0E8','#E8F2ED','#EFE8F5','#F5EDE3','#E8EBF5'];
@@ -5450,11 +5494,12 @@ Download now for free : pasteryapp.xyz</div>
         <div class="sticker-count"><span class="sticker-num">${c.total}</span><span class="sticker-lbl">${Number(c.total) === 1 ? 'BUILD' : 'BUILDS'}</span></div>
       </div>` : '';
 
-      const expHtml = c.exp
-        ? `<div class="contrib-exp">${c.exp} yr${c.exp !== 1 ? 's' : ''} exp</div>` : '';
+      const expHtml = '';   // experience now lives in the pill row below
 
-      const tagsHtml = c.tags.length
-        ? `<div class="contrib-tags">${c.tags.map(t=>`<span class="ctag">${t}</span>`).join('')}</div>` : '';
+      const _expPill = c.exp ? `<span class="ctag ctag-exp">${c.exp} yr${c.exp !== 1 ? 's' : ''} exp</span>` : '';
+      const _tagPills = c.tags.slice(0, c.exp ? 1 : 2).map(t => `<span class="ctag">${t}</span>`).join('');
+      const tagsHtml = (_expPill || _tagPills)
+        ? `<div class="contrib-tags"><div class="ctag-row">${_expPill}${_tagPills}</div></div>` : '';
 
       const nameParts = c.name.trim().split(' ');
       const nameHtml = nameParts.length > 1
@@ -5464,7 +5509,7 @@ Download now for free : pasteryapp.xyz</div>
         return `<div class="contributor-card cp-top10-card" onclick="viewProfile('${c.id}')" style="cursor:pointer;background:${bg};">
           <div class="contrib-av-wrap">
             ${rankBadge}
-            <img class="contrib-avatar" src="${c.avatar}" onerror="_onAvatarErr(this)" alt="">
+            <img class="contrib-avatar" src="${c.avatar || _initialsAvatar(c.name)}" data-name="${c.name}" onerror="_onAvatarErr(this)" alt="">
             ${sticker}
           </div>
           <div class="cp-top10-info">
@@ -5479,13 +5524,13 @@ Download now for free : pasteryapp.xyz</div>
       return `<div class="contributor-card cp-fullrow-card" onclick="viewProfile('${c.id}')" style="cursor:pointer;background:${bg};">
         <div class="contrib-av-wrap">
           ${rankBadge}
-          <img class="contrib-avatar" src="${c.avatar}" onerror="_onAvatarErr(this)" alt="">
+          <img class="contrib-avatar" src="${c.avatar || _initialsAvatar(c.name)}" data-name="${c.name}" onerror="_onAvatarErr(this)" alt="">
           ${sticker}
         </div>
         <div class="cp-fullrow-info">
-          ${joinedTag}
           <div class="contrib-name">${c.name}</div>
           ${c.company !== undefined ? _roleLines(c.roleOnly, c.company) : `<div class="contrib-role">${c.role}</div>`}
+          ${joinedTag}
           ${expHtml}
           ${tagsHtml}
         </div>
@@ -6113,7 +6158,6 @@ Download now for free : pasteryapp.xyz</div>
     else {
       list.innerHTML = tools.map(t => `
         <div class="tools-sheet-item">
-          ${t.icon_url ? `<div class="tools-sheet-icon"><img src="${t.icon_url}" alt="${t.name}" onerror="this.parentNode.style.visibility='hidden'"></div>` : ''}
           <span class="tools-sheet-name">${t.name || ''}</span>
         </div>`).join('');
     }
@@ -7088,7 +7132,7 @@ Download now for free : pasteryapp.xyz</div>
     initAuth();
   });
 </script>
-<script src="home-live.js?v=41"></script>
+<script src="home-live.js?v=42"></script>
 <script src="track.js?v=1"></script>
 </body>
 </html>
