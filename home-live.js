@@ -237,9 +237,10 @@
   const SELFCARE = /mood|journal|calm|breath|mindful|meditat|wellness|habit|self[- ]?track|pomodoro|sleep|health|remind|focus|timer/i;
   let _helpN = {};
   // Fun is the first tab; "Useful" merges the old Utility + Productivity tabs.
-  // Fun is hand-ordered: Snake is always 4th, Satish Kumar's JoyGrid is always last.
+  // Fun is hand-ordered: Snake is always 4th, Vibe Village is always last (JoyGrid just before it).
   const isSnake = n => /^Snake, redesigned/i.test(n.title);
   const isSatish = n => n.author === 'Satish Kumar';
+  const isVibeV = n => /^Vibe Village/i.test(n.title);
   function buildHelpful(all) {
     const tabs = ['fun', 'useful', 'self-care'];
     tabs.forEach(t => { _helpN[t] = []; });
@@ -252,13 +253,15 @@
       if (t === 'fun') {
         const fun = by('fun');
         const snake = fun.find(isSnake), satish = fun.find(isSatish);
-        const rest = fun.filter(n => n !== snake && n !== satish);
+        const vv = fun.find(isVibeV);
+        const rest = fun.filter(n => n !== snake && n !== satish && n !== vv);
         const lead = pickDiverse(rest, 3);                                  // positions 1–3
         const mid = pickDiverse(rest.filter(n => !lead.includes(n)), 1);   // position 5
         picked = [...lead];
         if (snake) picked.push(snake);                                      // position 4
         picked.push(...mid);
-        if (satish) picked.push(satish);                                    // always last
+        if (satish) picked.push(satish);
+        if (vv) picked.push(vv);                                            // Vibe Village always last
       } else {
         picked = pickDiverse(by(t), 6);
       }
