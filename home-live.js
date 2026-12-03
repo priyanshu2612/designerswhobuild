@@ -89,6 +89,8 @@
     function fit(v) {
       if (!v || v.tagName !== 'VIDEO' || v._fitDone || !v.videoWidth) return;
       v._fitDone = true;
+      const oc = (v.parentElement && v.parentElement.getAttribute('onclick')) || '';
+      if (/1e264947-3888-44a5-acb0-4e2fb89cc694|f0f612a2-319b-4a94-9a70-64467681b2b6/.test(oc)) return;   // Snowboard game + Vibe Village: always fill the card
       if (v.videoWidth / v.videoHeight <= 1.0) return;     // portrait + square: keep filling the card
       v.classList.add('fit-contain');
       const card = v.parentElement;
