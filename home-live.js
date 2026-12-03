@@ -107,6 +107,34 @@
     setInterval(scan, 1500);
   })();
 
+  // ── "Peek" hint: first time Must checkout builds scrolls into view, nudge it sideways and back ──
+  (function () {
+    const el = document.querySelector('.botd-scroll');
+    if (!el || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let done = false, cancelled = false;
+    const stop = () => { cancelled = true; };
+    ['touchstart', 'wheel', 'mousedown'].forEach(ev => el.addEventListener(ev, stop, { passive: true }));
+    const io = new IntersectionObserver(es => {
+      if (done || !es.some(e => e.isIntersecting)) return;
+      done = true; io.disconnect();
+      setTimeout(() => {
+        if (cancelled || el.scrollLeft > 4) return;
+        const dist = Math.min(90, el.clientWidth * 0.22), dur = 1100, t0 = performance.now();
+        const snap = el.style.scrollSnapType; el.style.scrollSnapType = 'none';
+        const end = () => { el.style.scrollSnapType = snap; };
+        const step = now => {
+          if (cancelled) { end(); return; }
+          const p = Math.min(1, (now - t0) / dur);
+          el.scrollLeft = dist * Math.sin(Math.PI * p) * (1 - 0.15 * p);   // out and back, ends at 0
+          if (p < 1) requestAnimationFrame(step); else { el.scrollLeft = 0; end(); }
+        };
+        requestAnimationFrame(step);
+      }, 450);
+    }, { threshold: 0.6 });
+    io.observe(el);
+  })();
+
   function heroCard(n, cls, i) {
     const style = n.hasMedia ? 'cursor:pointer;' : `background:${GRADS[i % GRADS.length]};cursor:pointer;`;
     const media = n.video
