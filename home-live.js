@@ -549,7 +549,10 @@
   const _spotPick = {};
   function buildSpotlightPicks(all) {
     const have = new Set();
-    ['mobile', 'macos', 'web'].forEach(t => { _spotPick[t] = pickDiverse(all.filter(COMMUNITY[t]), 1, { have }); });
+    // Owner's pick: the macOS Spotlight is always Vishal Bhardwaj's Pastery
+    const pastery = all.find(n => /\bPastery\b/i.test(n.title) && COMMUNITY.macos(n));
+    if (pastery) { _spotPick.macos = [pastery]; have.add(pastery.profile.id); }
+    ['mobile', 'macos', 'web'].forEach(t => { if (t === 'macos' && pastery) return; _spotPick[t] = pickDiverse(all.filter(COMMUNITY[t]), 1, { have }); });
   }
   function renderSpotlight(tab) {
     const row = document.querySelector('.hmiss-row');
