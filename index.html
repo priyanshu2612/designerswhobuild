@@ -3302,9 +3302,9 @@
       <div class="vibe-count">28 builds</div>
     </div>
 
-    <!-- Down the rabbit hole -->
-    <div class="vibe-card" style="background-image:url(vibe-weird.webp);" onclick="openVibePage('Down the rabbit hole')">
-      <div class="vibe-title"><span>Down the</span><span>rabbit hole</span></div>
+    <!-- Playful tools -->
+    <div class="vibe-card" style="background-image:url(vibe-weird.webp);" onclick="openVibePage('Playful tools')">
+      <div class="vibe-title"><span>Playful</span><span>tools</span></div>
       <div class="vibe-count">9 builds</div>
     </div>
 
@@ -4598,14 +4598,14 @@
       { key:'polaroid',   rank:4,  rankColor:'#293142', img:'https://ik.imagekit.io/424h6me27c/1773811274544.jpeg',     name:'Polaroid',      status:'live', desc:'Click and download a Polaroid style selfie',     meta:'iOS app · 6h ago',  hot:'+12', author:'Gowtham',   role:'Product Designer · CRED',       previewImg:null },
       { key:'motionkit',  rank:5,  rankColor:'#293142', img:'https://ik.imagekit.io/424h6me27c/1773811274527.jpeg',     name:'MotionKit',     status:'wip',  desc:'Animate your designs in real time',              meta:'iOS app · 18h ago', hot:'+9',  author:'Rohit',     role:'Interaction Designer',          previewImg:null },
     ],
-    'Down the rabbit hole': [
+    'Playful tools': [
       { key:'motionkit',  rank:1,  rankColor:'#FF8140', img:'https://ik.imagekit.io/424h6me27c/1773811274527.jpeg',     name:'MotionKit',     status:'wip',  desc:'Animate your designs in real time',              meta:'iOS app · 18h ago', hot:'+9',  author:'Rohit',     role:'Interaction Designer',          previewImg:null },
       { key:'voiceblob',  rank:2,  rankColor:'#EFB351', img:'https://ik.imagekit.io/424h6me27c/1593694785946.jpeg',     name:'Voice Blob',    status:'live', desc:'Voice interactive blob particles using SwiftUI', meta:'iOS app · 10h ago', hot:'+33', author:'Sagar',     role:'Lead Designer · Urban Company', previewImg:'https://ik.imagekit.io/424h6me27c/1593694785946.jpeg' },
       { key:'brink',      rank:3,  rankColor:'#596378', img:'https://ik.imagekit.io/424h6me27c/1773811274764.jpeg',     name:'Brink',         status:'wip',  desc:'Podcast player, superpowered',                  meta:'iOS app · 8h ago',  hot:'+21', author:'Gowtham',   role:'Product Designer · CRED',       previewImg:'https://ik.imagekit.io/424h6me27c/1773811274764.jpeg' },
     ],
   };
 
-  const _vibeLabels = ['Games & more', 'Surprise me', 'Down the rabbit hole'];
+  const _vibeLabels = ['Games & more', 'Surprise me', 'Playful tools'];
   let _vibePreviewOn = false;
   let _currentVibeTab = 'Games & more';
 
@@ -4624,7 +4624,7 @@
     // Build tabs
     const tabsEl = document.getElementById('vibeSubtabs');
     tabsEl.innerHTML = _vibeLabels.map(l =>
-      `<button class="inner-page-tab${l === label ? ' active' : ''}" onclick="setVibeTab('${l}',this)">${l === 'Down the rabbit hole' ? 'Rabbit hole' : l}</button>`
+      `<button class="inner-page-tab${l === label ? ' active' : ''}" onclick="setVibeTab('${l}',this)">${l}</button>`
     ).join('');
     renderVibeCards(label);
     _revealActiveVibeTab();
@@ -6491,7 +6491,7 @@
     initAuth();
   });
 </script>
-<script src="home-live.js?v=63"></script>
+<script src="home-live.js?v=66"></script>
 <script src="track.js?v=3"></script>
 </body>
 </html>

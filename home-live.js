@@ -9,7 +9,7 @@
    • Thoughtfully built  by helpful_tags; gaps are filled by keyword match
                          (self-care) and then by best remaining posts.
    • What's your vibe? . Games & more · Surprise me = daily · Games & more
-                         seeded shuffle · Down the rabbit hole = games / interactive /
+                         seeded shuffle · Playful tools = games / interactive /
                          fun / emoji titles.
    • Spotlight ......... EVERY post, best first; chips filter by category.
    • Founding contributors .. profiles ranked by number of builds, then score.
@@ -430,8 +430,8 @@
   function buildBotd(all) {
     const el = document.querySelector('.botd-scroll');
     if (!el) return;
-    // Owner's fixed order for the first five: Vibe Village → Snake → Stash → Motion Folios → Chandi Agarwal's Numi
-    const PINNED = [/^Vibe Village/i, /^Snake, redesigned/i, /^Stash/i, /^Motion Folios/i, /^Numi/i];
+    // Owner's fixed order: Rhea Thampy's Desktop stickers → Vibe Village → Snake → Stash → Motion Folios → Chandi Agarwal's Numi
+    const PINNED = [/^Desktop stickers/i, /^Vibe Village/i, /^Snake, redesigned/i, /^Stash/i, /^Motion Folios/i, /^Numi/i];
     const vids = all.filter(x => x.video);
     const pinned = PINNED.map(re => vids.find(n => re.test(n.title))).filter(Boolean);
     const rest = pickDiverse(vids.filter(n => !pinned.includes(n)), Math.max(0, 6 - pinned.length));
@@ -444,7 +444,7 @@
   const SELFCARE = /mood|journal|calm|breath|mindful|meditat|wellness|habit|self[- ]?track|pomodoro|sleep|health|remind|focus|timer/i;
   let _helpN = {};
   // Fun is the first tab; "Useful" merges the old Utility + Productivity tabs.
-  // Fun is hand-ordered: EnginePawn is always 3rd, Snake 4th, Vibe Village is always last (JoyGrid just before it).
+  // Fun is hand-ordered: PaperPop is always 2nd, EnginePawn 3rd, Snake 4th, Vibe Village is always last (JoyGrid just before it).
   const isSnake = n => /^Snake, redesigned/i.test(n.title);
   const isSatish = n => n.author === 'Satish Kumar';
   const isVibeV = n => /^Vibe Village/i.test(n.title);
@@ -462,10 +462,12 @@
         const snake = fun.find(isSnake), satish = fun.find(isSatish);
         const vv = fun.find(isVibeV);
         const pawn = all.find(n => /^EnginePawn/i.test(n.title));            // Pallavi's chess app: always 3rd
-        const rest = fun.filter(n => n !== snake && n !== satish && n !== vv && n !== pawn);
-        const lead = pickDiverse(rest, pawn ? 2 : 3);                       // positions 1–2 (1–3 without EnginePawn)
+        const paper = all.find(n => /^PaperPop/i.test(n.title));            // Kamalnath K's PaperPop: always 2nd
+        const rest = fun.filter(n => n !== snake && n !== satish && n !== vv && n !== pawn && n !== paper);
+        const lead = pickDiverse(rest, Math.max(0, 3 - (pawn ? 1 : 0) - (paper ? 1 : 0)));   // position 1 (more if a pinned build is missing)
         const mid = pickDiverse(rest.filter(n => !lead.includes(n)), 1);   // position 5
         picked = [...lead];
+        if (paper) picked.splice(Math.min(1, picked.length), 0, paper);     // position 2
         if (pawn) picked.push(pawn);                                        // position 3
         if (snake) picked.push(snake);                                      // position 4
         picked.push(...mid);
@@ -524,7 +526,7 @@
     const gamesMore = games.concat(all.filter(n => !isGame(n) && n.tags.includes('fun'))).slice(0, 12);   // "& more": other playful builds fill it out
     let weird = all.filter(n => !isGame(n) && (n.tags.includes('fun') || /interactive|figma plugin/i.test(n.category) || /\p{Extended_Pictographic}/u.test(n.title)));
     if (weird.length < 3) weird = weird.concat(all.filter(n => !weird.includes(n)).slice(-(3 - weird.length)));
-    const sets = { 'Games & more': demote(gamesMore), 'Surprise me': demote(surprise), 'Down the rabbit hole': demote(weird) };
+    const sets = { 'Games & more': demote(gamesMore), 'Surprise me': demote(surprise), 'Playful tools': demote(weird).slice(0, 2) };   // only its top 2
     Object.keys(sets).forEach(k => { _vibeData[k] = sets[k].map((n, i) => legacyObj(n, i + 1)); });
     window._vibeNodes = sets;   // full nodes, for the video-first cards on the vibe pages
     document.querySelectorAll('.vibe-card').forEach(card => {
@@ -620,7 +622,7 @@
   }
   window.renderTrendingCards = renderTrendPage;
 
-  // Vibe pages (Games & more / Surprise me / Down the rabbit hole): same big video-first cards as Trending, without ranks
+  // Vibe pages (Games & more / Surprise me / Playful tools): same big video-first cards as Trending, without ranks
   const _origRenderVibe = window.renderVibeCards;
   window.renderVibeCards = function (label) {
     const nodes = window._vibeNodes && window._vibeNodes[label];
