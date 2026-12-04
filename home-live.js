@@ -173,10 +173,68 @@
     window.addEventListener('pagehide', () => { document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} }); });
   })();
 
+  // ── Resilient media loading: slow / flaky networks ──
+  (function () {
+    const conn = () => navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    window._dwbSlow = () => { const c = conn(); return !!c && (!!c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '')); };
+    const css = document.createElement('style');
+    css.textContent = '.vid-spin{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:dwbspin .8s linear infinite;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s}.is-buffering>.vid-spin{opacity:1}@keyframes dwbspin{to{transform:rotate(360deg)}}img.img-failed{opacity:0}';
+    document.head.appendChild(css);
+
+    const VID = 'hmiss-video post-video pd-hero-video';
+    const isVid = el => el && el.tagName === 'VIDEO' && VID.split(' ').some(c => el.classList.contains(c));
+    const S = new WeakMap();
+    const st = v => { let s = S.get(v); if (!s) { s = { tries: 0, wd: 0 }; S.set(v, s); } return s; };
+    function buffering(v, on) {
+      const p = v.parentElement; if (!p) return;
+      if (on && !p.querySelector(':scope > .vid-spin')) { const d = document.createElement('div'); d.className = 'vid-spin'; p.appendChild(d); }
+      p.classList.toggle('is-buffering', !!on);
+    }
+    function reload(v) {
+      const was = !v.paused, t = v.currentTime || 0;
+      try { v.load(); } catch (e) { return; }
+      if (t > 0.3) v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) {} }, { once: true });
+      if (was) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    }
+    function watch(v) {   // stuck buffering for a long time → nudge the connection with a reload
+      const s = st(v); clearTimeout(s.wd);
+      s.wd = setTimeout(() => { if (!v.paused && v.readyState < 3 && s.tries < 4) { s.tries++; reload(v); } }, 9000);
+    }
+    ['waiting', 'stalled'].forEach(ev => document.addEventListener(ev, e => {
+      const v = e.target; if (!isVid(v) || v.paused || v.readyState >= 3) return;
+      buffering(v, true); watch(v);
+    }, true));
+    ['playing', 'canplay', 'loadeddata'].forEach(ev => document.addEventListener(ev, e => {
+      const v = e.target; if (!isVid(v)) return;
+      buffering(v, false); clearTimeout(st(v).wd);
+      if (ev === 'playing') st(v).tries = 0;
+    }, true));
+    document.addEventListener('error', e => {
+      const el = e.target; if (!el) return;
+      if (isVid(el)) {
+        const s = st(el);
+        if (s.tries < 4) { const d = 1500 * Math.pow(2, s.tries); s.tries++; setTimeout(() => reload(el), d); }
+        else { buffering(el, false); el.parentElement && el.parentElement.classList.add('media-failed'); }
+      } else if (el.tagName === 'IMG' && !el.hasAttribute('onerror') && !el.dataset.name && !/^data:/.test(el.src)) {
+        const n = +el.dataset.rt || 0;
+        if (n < 3) {
+          el.dataset.rt = n + 1;
+          const base = el.dataset.src0 || (el.dataset.src0 = el.src.replace(/([?&])_r=\d+/, '').replace(/[?&]$/, ''));
+          setTimeout(() => { el.src = base + (base.includes('?') ? '&' : '?') + '_r=' + Date.now(); }, 1200 * Math.pow(2, n));
+        } else el.classList.add('img-failed');
+      }
+    }, true);
+    // connection came back: retry anything that failed
+    window.addEventListener('online', () => {
+      document.querySelectorAll('video').forEach(v => { if (isVid(v) && (v.error || (v.readyState === 0 && v.networkState === 3))) { st(v).tries = 0; v.parentElement && v.parentElement.classList.remove('media-failed'); reload(v); } });
+      document.querySelectorAll('img.img-failed, img').forEach(im => { if (im.complete && im.naturalWidth === 0 && im.src && !/^data:/.test(im.src) && !im.hasAttribute('onerror')) { im.classList.remove('img-failed'); im.dataset.rt = 0; const b = im.dataset.src0 || im.src; im.src = b + (b.includes('?') ? '&' : '?') + '_r=' + Date.now(); } });
+    });
+  })();
+
   function heroCard(n, cls, i) {
     const style = n.hasMedia ? 'cursor:pointer;' : `background:${GRADS[i % GRADS.length]};cursor:pointer;`;
     const media = n.video
-      ? `<video class="hmiss-video" src="${esc(n.video)}" preload="${i < 2 ? 'auto' : 'metadata'}" loop muted playsinline></video>`
+      ? `<video class="hmiss-video" src="${esc(n.video)}#t=0.1" preload="${i < (window._dwbSlow && window._dwbSlow() ? 1 : 2) ? 'auto' : 'metadata'}" loop muted playsinline></video>`
       : (n.image ? `<img class="hmiss-video" src="${esc(n.image)}" alt="" loading="lazy">` : '');
     const blurs = n.hasMedia
       ? '<div class="hmiss-blur-1"></div><div class="hmiss-blur-2"></div><div class="hmiss-blur-3"></div><div class="hmiss-blur-4"></div>' : '';
@@ -718,12 +776,22 @@
   window.openDisclaimer = firstVisitSheet;
 
   // ───────────────────────── boot ─────────────────────────
+  let _booted = false;
   async function run() {
+    // Retry the data fetch a few times (slow / dropped connections), then fall back to the static homepage
+    let data = null;
+    for (let attempt = 0; attempt < 3 && !data; attempt++) {
+      try {
+        const res = await sb.from('posts')
+          .select('*, profiles(*), reactions(type), comments(id)')
+          .order('created_at', { ascending: false });
+        if (!res.error && res.data && res.data.length) data = res.data;
+      } catch (e) { /* network hiccup: retry */ }
+      if (!data && attempt < 2) await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+    }
+    if (!data) return; // keep static fallback (a later "online" event tries once more)
     try {
-      const { data, error } = await sb.from('posts')
-        .select('*, profiles(*), reactions(type), comments(id)')
-        .order('created_at', { ascending: false });
-      if (error || !data || !data.length) return; // keep static fallback
+      _booted = true;
       const usable = data.filter(p => String(p.title || '').trim().length >= 15 && p.profiles);
       const ranked = usable.map(norm).sort((a, b) => b.score - a.score);
       const all = demote(ranked);
@@ -742,6 +810,7 @@
       console.warn('home-live: falling back to static homepage', e);
     }
   }
+  window.addEventListener('online', () => { if (!_booted) run(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 
@@ -776,7 +845,7 @@
     const cx = sc.scrollLeft + sc.clientWidth / 2;
     let best = 0, bd = Infinity;
     cards.forEach((c, k) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - cx); if (d < bd) { bd = d; best = k; } });
-    [best - 1, best, best + 1, best + 2].forEach(k => {
+    (window._dwbSlow && window._dwbSlow() ? [best, best + 1] : [best - 1, best, best + 1, best + 2]).forEach(k => {
       const v = cards[k] && cards[k].querySelector('video');
       if (v && v.preload !== 'auto') { v.preload = 'auto'; try { v.load(); } catch (e) {} }
     });
