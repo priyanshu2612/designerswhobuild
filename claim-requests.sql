@@ -144,7 +144,7 @@ revoke execute on function public.approve_claim(uuid) from anon;
 revoke execute on function public.reject_claim(uuid) from anon;
 
 
--- ── Update: approval-only (applied as migration "claim_approval_only") ─────────────
--- A matching display name proves nothing, so claim_profile() no longer links instantly:
--- every claim files a pending request for the owner. claim_profile_by_name() is a no-op.
--- (See the live function definitions in Supabase; they supersede the instant-link branch above.)
+-- ── Update: name-match only (applied as migration "claim_name_match_only") ──────────
+-- claim_profile() links instantly on an exact normalised name match; otherwise it returns
+-- {status:'mismatch'} and stores nothing (no approval-request path any more).
+-- claim_profile_by_name() is back to auto-linking on sign-in for an unambiguous match.

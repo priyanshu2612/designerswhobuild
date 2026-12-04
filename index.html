@@ -178,7 +178,7 @@
         closeAuthModal();
         if (event === 'SIGNED_IN') {
           let _ct = null; try { _ct = localStorage.getItem(CLAIM_KEY); } catch (e) {}
-          if (_ct) setTimeout(() => runClaim(_ct, true), 500);
+          if (_ct) setTimeout(() => runClaim(_ct, false), 500);
           else if (_isFreshMember(session.user)) showWelcomeThenSetup();
           else checkProfileComplete();
         }
@@ -5629,8 +5629,8 @@ Download now for free : pasteryapp.xyz</div>
   }
 
   // ── Claim a seeded profile ──────────────────────
-  // Flow: Claim now → LinkedIn-only sign-in → a claim request is filed → the owner approves it in the admin panel.
-  // (Nothing is linked automatically: a matching display name proves nothing.)
+  // Flow: Claim now → LinkedIn-only sign-in → an exact name match links the profile instantly.
+  // Anything else just gets a "couldn’t link" message (there is no approval path).
   const CLAIM_KEY = 'dwb_claim_target';
   let _claimProfile = null;
   const _escClaim = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -5652,7 +5652,7 @@ Download now for free : pasteryapp.xyz</div>
   }
   function startClaim() {
     const p = _claimProfile; if (!p) return;
-    if (currentUser && _hasLinkedIn()) { runClaim(p.id, true); return; }
+    if (currentUser && _hasLinkedIn()) { runClaim(p.id, false); return; }
     try { localStorage.setItem(CLAIM_KEY, p.id); } catch (e) {}
     openClaimAuthModal(p.name);
   }
@@ -5687,9 +5687,9 @@ Download now for free : pasteryapp.xyz</div>
       viewingProfileId = null; _showNavHamburger(); switchTab('profile');
       if (typeof checkProfileComplete === 'function') checkProfileComplete();
     } else if (d.status === 'mismatch') {
-      showClaimSheet('We need to check it’s you',
-        'We couldn’t confirm this one automatically. Send it for approval and we’ll verify it’s you and link <b>' + _escClaim(d.profile_name) + '</b> to your account.',
-        'Send for approval', () => runClaim(profileId, true), 'Not now');
+      showClaimSheet('We couldn’t link this profile',
+        'This profile couldn’t be linked to the account you signed in with. If you think that’s a mistake, tell us via Menu → Share feedback.',
+        'OK');
     } else if (d.status === 'pending') {
       showClaimSheet('Request sent ✅', 'Thanks! We’ll check that <b>' + _escClaim(d.profile_name) + '</b> is you and link it to your account soon.', 'Got it');
     } else if (d.status === 'taken') {
@@ -7220,7 +7220,7 @@ Download now for free : pasteryapp.xyz</div>
     initAuth();
   });
 </script>
-<script src="home-live.js?v=56"></script>
+<script src="home-live.js?v=57"></script>
 <script src="track.js?v=2"></script>
 </body>
 </html>
