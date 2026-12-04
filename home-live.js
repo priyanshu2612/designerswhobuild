@@ -147,29 +147,71 @@
     css.textContent = '.hmiss-mute{position:absolute;top:12px;right:12px;z-index:4;width:36px;height:36px;border-radius:50%;border:0;padding:0;background:rgba(16,25,45,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.hmiss-mute .ic-on{display:none}.hmiss-mute.on .ic-on{display:block}.hmiss-mute.on .ic-off{display:none}';
     document.head.appendChild(css);
   })();
-  function _syncMuteBtn(v) {
-    const b = v.parentElement && v.parentElement.querySelector('.hmiss-mute');
-    if (b) { b.classList.toggle('on', !v.muted); b.setAttribute('aria-label', v.muted ? 'Unmute' : 'Mute'); }
+  // ── Sound is a per-PAGE setting: switch it on/off on any video and every video on that page follows ──
+  const _PREF = {};          // page id ('home', 'trending', 'vibe', 'feed', 'postdetail', …) → sound on?
+  let _quiet = false;        // true while we silence things ourselves (leaving a page) so it isn't mistaken for a user choice
+  const _PV = 'video.hmiss-video, video.post-video, video.pd-hero-video';
+  const _pageOf = el => { const tv = el.closest && el.closest('.tab-view'); return tv ? tv.id.replace(/^view-/, '') : 'home'; };
+  const _curPage = () => document.body.getAttribute('data-tab') || 'home';
+  let _syncQ = 0;
+  function _syncSoundUI() {
+    cancelAnimationFrame(_syncQ);
+    _syncQ = requestAnimationFrame(() => {
+      try { if (typeof _setSound === 'function') _setSound(!!_PREF[_curPage()], false); } catch (e) {}   // body.sound-on → feed icons + existing feed logic
+      document.querySelectorAll('.hmiss-mute').forEach(b => {
+        const v = b.parentElement.querySelector('video.hmiss-video'); if (!v) return;
+        const on = v.paused ? !!_PREF[_pageOf(v)] : !v.muted;
+        b.classList.toggle('on', on); b.setAttribute('aria-label', on ? 'Mute' : 'Unmute');
+      });
+    });
   }
-  window.dwbToggleMute = function (btn) {
-    const v = btn.parentElement.querySelector('video.hmiss-video');
+  function _setPageSound(page, on, tapped) {
+    _PREF[page] = !!on;
+    const root = document.getElementById('view-' + page) || document;
+    root.querySelectorAll(_PV).forEach(v => { try { v.muted = !on; } catch (e) {} });
+    if (on && tapped) {   // the tap is a user gesture, so this is allowed to start with sound
+      const p = tapped.play();
+      if (p && p.catch) p.catch(() => { _PREF[page] = false; root.querySelectorAll(_PV).forEach(v => { v.muted = true; }); _syncSoundUI(); });
+    }
+    _syncSoundUI();
+  }
+  window.dwbToggleVideoSound = function (v) {
     if (!v) return;
-    if (v.muted) {
-      document.querySelectorAll('video.hmiss-video').forEach(o => { if (o !== v && !o.muted) { o.muted = true; _syncMuteBtn(o); } });   // one voice at a time
-      v.muted = false; _syncMuteBtn(v);
-      v.play().catch(() => { v.muted = true; _syncMuteBtn(v); });
-    } else { v.muted = true; _syncMuteBtn(v); }
+    const page = _pageOf(v);
+    _setPageSound(page, v.paused ? !_PREF[page] : v.muted, v);   // playing + muted → turn sound on; otherwise flip the page setting
   };
-  // when a card's video stops (scrolled away / another card became the hero), go back to muted
-  document.addEventListener('pause', e => { const v = e.target; if (v && v.classList && v.classList.contains('hmiss-video') && !v.muted) { v.muted = true; _syncMuteBtn(v); } }, true);
+  window.dwbToggleMute = function (btn) { window.dwbToggleVideoSound(btn.parentElement.querySelector('video.hmiss-video')); };
+  // every time a video starts, it follows its page's setting
+  document.addEventListener('play', e => {
+    const v = e.target; if (!v || !v.matches || !v.matches(_PV)) return;
+    const wantMuted = !_PREF[_pageOf(v)];
+    if (v.muted !== wantMuted) {
+      v.muted = wantMuted;
+      if (!wantMuted) setTimeout(() => { if (v.paused && !v.ended) { v.muted = true; v.play().catch(() => {}); _syncSoundUI(); } }, 450);   // browser refused sound without a tap → carry on muted
+    }
+    _syncSoundUI();
+  }, true);
+  ['pause', 'loadeddata'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.matches && e.target.matches(_PV)) _syncSoundUI(); }, true));
+  // native controls on the build page: the user's choice there becomes that page's setting
+  document.addEventListener('volumechange', e => {
+    const v = e.target; if (_quiet || !v || !v.classList || !v.classList.contains('pd-hero-video')) return;
+    _PREF[_pageOf(v)] = !v.muted; _syncSoundUI();
+  }, true);
 
   // ── Leaving a page ends its sound: pause + mute anything playing in a view that just got hidden ──
   (function () {
     function hush() {
+      _quiet = true;
       document.querySelectorAll('.tab-view.hidden video').forEach(v => { try { if (!v.muted || v.closest('#view-postdetail')) { v.pause(); v.muted = true; } } catch (e) {} });
+      _quiet = false; _syncSoundUI();
     }
     new MutationObserver(hush).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) document.querySelectorAll('video').forEach(v => { try { if (!v.muted) { v.pause(); v.muted = true; _syncMuteBtn(v); } } catch (e) {} }); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      _quiet = true;
+      document.querySelectorAll('video').forEach(v => { try { if (!v.muted) { v.pause(); v.muted = true; } } catch (e) {} });
+      _quiet = false; _syncSoundUI();
+    });
     window.addEventListener('pagehide', () => { document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} }); });
   })();
 
@@ -204,6 +246,7 @@
       const v = e.target; if (!isVid(v) || v.paused || v.readyState >= 3) return;
       buffering(v, true); watch(v);
     }, true));
+    document.addEventListener('play', e => { const v = e.target; if (isVid(v) && v.readyState < 3) { buffering(v, true); watch(v); } }, true);
     ['playing', 'canplay', 'loadeddata'].forEach(ev => document.addEventListener(ev, e => {
       const v = e.target; if (!isVid(v)) return;
       buffering(v, false); clearTimeout(st(v).wd);
@@ -224,6 +267,18 @@
         } else el.classList.add('img-failed');
       }
     }, true);
+    // feed videos: start fetching shortly before they scroll into view (a screen or so ahead), so they begin quickly
+    if ('IntersectionObserver' in window) {
+      const warm = new IntersectionObserver(es => es.forEach(en => {
+        if (!en.isIntersecting) return;
+        const v = en.target; warm.unobserve(v);
+        if (v.preload !== 'auto' && !(window._dwbSlow && window._dwbSlow())) v.preload = 'auto';   // no load(): never interrupts a video that is already playing
+      }), { rootMargin: '700px 0px' });
+      const seen = new WeakSet();
+      const scan = () => document.querySelectorAll('video.post-video').forEach(v => { if (!seen.has(v)) { seen.add(v); warm.observe(v); } });
+      new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+      scan();
+    }
     // connection came back: retry anything that failed
     window.addEventListener('online', () => {
       document.querySelectorAll('video').forEach(v => { if (isVid(v) && (v.error || (v.readyState === 0 && v.networkState === 3))) { st(v).tries = 0; v.parentElement && v.parentElement.classList.remove('media-failed'); reload(v); } });

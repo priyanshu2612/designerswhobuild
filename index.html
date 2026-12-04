@@ -178,7 +178,9 @@
         closeAuthModal();
         if (event === 'SIGNED_IN') {
           let _ct = null; try { _ct = localStorage.getItem(CLAIM_KEY); } catch (e) {}
-          if (_ct) setTimeout(() => runClaim(_ct, false), 500); else checkProfileComplete();
+          if (_ct) setTimeout(() => runClaim(_ct, false), 500);
+          else if (_isFreshMember(session.user)) showWelcomeThenSetup();
+          else checkProfileComplete();
         }
         // Re-render the currently visible tab now that auth + profile are ready
         // (covers: refresh on feed/profile tab where currentProfile was null)
@@ -308,7 +310,7 @@
       </div>`;
     } else if (p.media_layout === 'video' && p.media_video_url) {
       media = `<div class="post-media-video" style="background:#000;cursor:pointer;" onclick="togglePostVideo(this)">
-        <video class="post-video" src="${p.media_video_url}" loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0;"></video>
+        <video class="post-video" src="${p.media_video_url}#t=0.1" loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0;"></video>
         <div class="video-play-btn post-play-overlay"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M6 3.5L18 11L6 18.5V3.5Z" fill="white"/></svg></div>
         <button type="button" class="media-sound" onclick="toggleSound(event)" aria-label="Mute or unmute"><svg class="snd-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><svg class="snd-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></button>
         <div class="media-views"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="white" stroke-width="1.2"/><circle cx="6.5" cy="6.5" r="2.2" fill="white"/></svg> <span class="views-pill-text">${_viewsLabel(p.views_count||0)}</span></div>
@@ -1451,11 +1453,12 @@
   /* Media */
   .post-media-single {
     width: 100%;
-    aspect-ratio: 4/3;
     position: relative;
     overflow: hidden;
+    background: #0E1424;
   }
-  .post-media-single img, .carousel-item img {
+  .post-media-single img { width: 100%; height: auto; max-height: 560px; object-fit: contain !important; display: block; }
+  .carousel-item img {
     width: 100%; height: 100%; object-fit: cover; display: block;
   }
   .media-views {
@@ -1551,8 +1554,8 @@
   }
   .post-media-carousel::-webkit-scrollbar { display: none; }
   .carousel-item {
-    width: 70vw;
-    aspect-ratio: 16/9;
+    height: min(48vw, 240px);
+    aspect-ratio: 16/9;          /* replaced by each picture's real proportions once it loads (_fitCarouselItem) */
     border-radius: 10px;
     flex-shrink: 0;
     overflow: hidden;
@@ -2073,6 +2076,28 @@
     font-size: 12px; color: #aaa; font-family: 'Outfit',sans-serif;
   }
   .auth-divider::before, .auth-divider::after { content:''; flex:1; height:1px; background:#EDEFF2; }
+
+  .nav-builtby { padding: 14px 24px 26px; border-top: 1px solid #EDF0F5; font-size: 12.5px; line-height: 1.6; color: #8492A6; font-family: 'Outfit', sans-serif; }
+  .nav-builtby a { color: #3169ED; font-weight: 600; text-decoration: none; }
+  .nav-builtby a:active { text-decoration: underline; }
+
+  /* ── Welcome celebration ──────────────────────── */
+  #welcomeCelebrate {
+    position: fixed; inset: 0; z-index: 700; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #3169ED 0%, #4F83F5 100%); color: #fff; text-align: center; padding: 32px;
+    opacity: 0; pointer-events: none; transition: opacity .35s ease; font-family: 'Outfit', sans-serif; overflow: hidden;
+  }
+  #welcomeCelebrate.show { opacity: 1; pointer-events: all; }
+  .wc-card { position: relative; z-index: 2; max-width: 320px; transform: translateY(14px) scale(.96); transition: transform .5s cubic-bezier(.22,1,.36,1); }
+  #welcomeCelebrate.show .wc-card { transform: none; }
+  .wc-emoji { font-size: 64px; line-height: 1; margin-bottom: 16px; }
+  .wc-title { font-size: 28px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; }
+  .wc-text { font-size: 16px; line-height: 1.55; color: rgba(255,255,255,.92); }
+  .wc-confetti { position: absolute; inset: 0; pointer-events: none; }
+  .wc-confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; }
+  #welcomeCelebrate.show .wc-confetti i { animation: wcFall 2s ease-in forwards; }
+  @keyframes wcFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(105vh) rotate(520deg); opacity: 1; } }
+  .setup-close { position: absolute; top: 14px; right: 14px; z-index: 2; padding: 4px 8px; }
 
   /* ── Profile setup / edit sheet ──────────────── */
   #profileSetupModal, #editProfileModal {
@@ -2766,12 +2791,11 @@
       <div class="nav-menu-divider"></div>
       <a class="nav-menu-item" href="#" onclick="closeNavMenu(); openFeedbackSheet()">Share feedback</a>
       <div class="nav-menu-divider"></div>
+      <a class="nav-menu-item" href="/privacy">Privacy policy</a>
+      <div class="nav-menu-divider"></div>
       <a class="nav-menu-item accent" href="#" onclick="closeNavMenu();openJoinUsPage()">Join the team</a>
       <div style="flex:1;"></div>
-      <div class="nav-menu-divider"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 24px 18px;">
-        <a class="nav-menu-item" href="/privacy" style="padding:14px 0;font-size:13px;font-weight:500;color:#596378;letter-spacing:0;">Privacy policy</a>
-      </div>
+      <div class="nav-builtby">Designed &amp; Built by <a href="https://www.linkedin.com/in/priyanshu2612/" target="_blank" rel="noopener">Priyanshu Barnwal</a><br>Senior Product Designer &middot; Ex Zomato | Info Edge</div>
     </nav>
   </div>
 
@@ -2964,10 +2988,20 @@
     </div>
   </div>
 
+  <!-- Welcome celebration (new sign-ups, ~2s) -->
+  <div id="welcomeCelebrate" aria-live="polite" onclick="skipWelcome()">
+    <div class="wc-confetti" aria-hidden="true"></div>
+    <div class="wc-card">
+      <div class="wc-emoji">🎉</div>
+      <div class="wc-title" id="wcTitle">Welcome aboard!</div>
+    </div>
+  </div>
+
   <!-- Profile Setup Modal (shown once after first login) -->
   <div id="profileSetupModal">
-    <div class="setup-sheet">
-      <div class="auth-sheet-head">
+    <div class="setup-sheet" style="position:relative;">
+      <button type="button" class="auth-close-btn setup-close" onclick="closeProfileSetup()" aria-label="Close">&#x2715;</button>
+      <div class="auth-sheet-head" style="padding-right:34px;">
         <span class="auth-sheet-title">Complete your profile 👋</span>
         <div class="setup-steps" style="margin-bottom:0;">
           <div class="setup-step-dot active" id="setupDot1"></div>
@@ -3539,7 +3573,7 @@
       <div class="spotlight-glow-wrap">
         <h2 class="spotlight-title">Trending</h2>
       </div>
-      <p class="spotlight-sub">This week &nbsp;·&nbsp; <span class="view-all-link" style="margin-left:0;font-size:11px;letter-spacing:0.5px;vertical-align:middle;" onclick="switchTab('trending')">View all</span></p>
+      <p class="spotlight-sub"><span class="view-all-link" style="margin-left:0;font-size:11px;letter-spacing:0.5px;vertical-align:middle;" onclick="switchTab('trending')">View all</span></p>
     </div>
   </div>
 
@@ -4559,8 +4593,7 @@ Download now for free : pasteryapp.xyz</div>
   document.querySelectorAll('.post-video').forEach(v => _observeVideo(v));
 
   // ── Sound preference: muted by default, remembered across the whole site ──
-  let _soundOn = false;
-  try { _soundOn = localStorage.getItem('dwb_sound_on') === '1'; } catch (e) {}
+  let _soundOn = false;   // mirrors the CURRENT page's sound setting (see home-live.js)
   document.body.classList.toggle('sound-on', _soundOn);
   function _setSound(on, save) {
     _soundOn = on;
@@ -4569,14 +4602,9 @@ Download now for free : pasteryapp.xyz</div>
   }
   function toggleSound(ev) {
     if (ev) { ev.stopPropagation(); ev.preventDefault(); }
-    _setSound(!_soundOn, true);
-    document.querySelectorAll('video.post-video').forEach(v => {
-      v.muted = !_soundOn;
-      if (_soundOn && !v.paused) {
-        // a tap is a user gesture, so this normally succeeds; if the browser still blocks it, fall back to muted
-        v.play().catch(() => { v.muted = true; _setSound(false, false); });
-      }
-    });
+    const wrap = ev && ev.target && ev.target.closest && ev.target.closest('.post-media-video');
+    const v = wrap && wrap.querySelector('video.post-video');
+    if (v && window.dwbToggleVideoSound) window.dwbToggleVideoSound(v);
   }
 
   // ── Views: counted like Reels/Shorts — a real watch, once per person per day ──
@@ -4648,10 +4676,21 @@ Download now for free : pasteryapp.xyz</div>
   }
 
   // Call once after any post cards are placed in the page (idempotent)
+  // carousel pictures keep their own proportions (no cropping): each tile takes its image's aspect ratio
+  function _fitCarouselItem(img) {
+    const it = img.closest && img.closest('.carousel-item');
+    if (!it || !img.naturalWidth || !img.naturalHeight) return;
+    const r = Math.max(0.5, Math.min(2.2, img.naturalWidth / img.naturalHeight));
+    it.style.aspectRatio = String(r);
+    it.style.height = 'min(62vw, 300px, ' + (86 / r).toFixed(1) + 'vw)';   // tall pictures get room; wide ones never run wider than the screen
+  }
+  document.addEventListener('load', e => { if (e.target && e.target.tagName === 'IMG') _fitCarouselItem(e.target); }, true);
+
   function _hydratePosts(root) {
     (root || document).querySelectorAll('.post-card').forEach(card => {
       if (card.dataset.hydrated) return;
       card.dataset.hydrated = '1';
+      card.querySelectorAll('.carousel-item img').forEach(i => { if (i.complete) _fitCarouselItem(i); });
       card.querySelectorAll('.post-video').forEach(v => _observeVideo(v));
       card.querySelectorAll('.post-desc-container').forEach(c => _initReadMore(c));
       card.querySelectorAll('.post-media-video, .post-media-single, .post-media-carousel, .post-media-5grid').forEach(m => _viewObserver.observe(m));
@@ -5672,6 +5711,37 @@ Download now for free : pasteryapp.xyz</div>
     });
     if (error) showAuthMsg(error.message, 'error');
   }
+
+  // ── Welcome celebration for brand-new members, then the profile sheet ──
+  const _WC_COLORS = ['#FFD84D', '#FFFFFF', '#FF8140', '#7CF2C2', '#FF7AA8', '#B79CFF'];
+  let _wcTimer = null;
+  function _isFreshMember(user) {
+    try {
+      if (localStorage.getItem('dwb_welcomed_' + user.id)) return false;
+      return Date.now() - new Date(user.created_at).getTime() < 24 * 3600 * 1000;
+    } catch (e) { return false; }
+  }
+  function showWelcomeThenSetup() {
+    const el = document.getElementById('welcomeCelebrate');
+    if (!el) { checkProfileComplete(); return; }
+    try { localStorage.setItem('dwb_welcomed_' + currentUser.id, '1'); } catch (e) {}
+    const first = String((currentProfile && currentProfile.name) || '').trim().split(/\s+/)[0];
+    document.getElementById('wcTitle').textContent = first ? 'Welcome aboard, ' + first + '!' : 'Welcome aboard!';
+    const cf = el.querySelector('.wc-confetti');
+    cf.innerHTML = Array.from({ length: 36 }, () =>
+      `<i style="left:${Math.random() * 100}%;background:${_WC_COLORS[Math.floor(Math.random() * _WC_COLORS.length)]};animation-delay:${(Math.random() * 0.7).toFixed(2)}s;animation-duration:${(1.4 + Math.random() * 0.8).toFixed(2)}s"></i>`).join('');
+    el.classList.add('show');
+    clearTimeout(_wcTimer);
+    _wcTimer = setTimeout(skipWelcome, 2000);
+  }
+  function skipWelcome() {
+    const el = document.getElementById('welcomeCelebrate');
+    if (!el || !el.classList.contains('show')) return;
+    clearTimeout(_wcTimer);
+    el.classList.remove('show');
+    setTimeout(checkProfileComplete, 350);   // then the profile completion sheet
+  }
+  function closeProfileSetup() { document.getElementById('profileSetupModal').classList.remove('open'); }
 
   // ── Profile completion check ────────────────────
   function checkProfileComplete() {
@@ -7150,7 +7220,7 @@ Download now for free : pasteryapp.xyz</div>
     initAuth();
   });
 </script>
-<script src="home-live.js?v=47"></script>
-<script src="track.js?v=1"></script>
+<script src="home-live.js?v=52"></script>
+<script src="track.js?v=2"></script>
 </body>
 </html>

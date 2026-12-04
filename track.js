@@ -22,7 +22,7 @@
       sessionStorage.setItem('dwb_sid_t', String(Date.now()));
       fetch(URL_, { method: 'POST', keepalive: true,
         headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + KEY },
-        body: JSON.stringify({ p_visitor: vid, p_session: sid, p_event: event, p_page: page || null, p_signed_in: signedIn(), p_device: device(), p_ref: ref() }) });
+        body: JSON.stringify({ p_visitor: vid, p_session: sid, p_event: event, p_page: page || null, p_signed_in: signedIn(), p_device: device(), p_ref: ref() }) }).catch(function () {});
     } catch (e) {}
   }
   window.dwbTrack = send;
