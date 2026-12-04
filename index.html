@@ -35,7 +35,7 @@
     document.getElementById('authTabSignin').classList.toggle('active', !isSignup);
     document.getElementById('authTabSignup').classList.toggle('active', isSignup);
     // Title
-    document.getElementById('authTitle').textContent = isSignup ? 'Join the community' : 'Welcome back';
+    document.getElementById('authTitle').textContent = isSignup ? 'Join the community' : 'Welcome';
     // Password autocomplete hint
     const pwEl = document.getElementById('authPassword');
     if (pwEl) pwEl.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
@@ -58,7 +58,7 @@
   function openAuthModal(msg) {
     document.getElementById('authModal').classList.remove('claim-mode');
     const sub = document.getElementById('authSubtext');
-    if (sub) sub.textContent = msg || 'Discover & share builds by designers.';
+    if (sub) sub.textContent = msg || 'Discover & share builds by designers';
     // Always open in sign-in mode
     setAuthMode('signin');
     document.getElementById('authModal').classList.add('open');
@@ -96,12 +96,26 @@
       // If session exists, onAuthStateChange fires → modal closes automatically
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      btn.textContent = origText; btn.disabled = false;
       if (error) {
-        const msg = (error.message || '').toLowerCase().includes('email') && (error.message || '').toLowerCase().includes('confirm')
-          ? 'Please verify your email first — check your inbox.'
-          : (error.message || 'Incorrect email or password.');
-        showAuthMsg(msg, 'error');
+        const m = (error.message || '').toLowerCase();
+        if (m.includes('confirm')) {
+          btn.textContent = origText; btn.disabled = false;
+          showAuthMsg('Please verify your email first — check your inbox.', 'error');
+        } else if (m.includes('invalid') && password.length >= 6) {
+          // One entry point: no account for this email yet → create it (an existing account just means a wrong password)
+          const { data: su, error: suErr } = await sb.auth.signUp({ email, password });
+          btn.textContent = origText; btn.disabled = false;
+          const exists = (suErr && /already|registered/i.test(suErr.message || '')) || (su && su.user && Array.isArray(su.user.identities) && su.user.identities.length === 0);
+          if (exists) showAuthMsg('Incorrect email or password.', 'error');
+          else if (suErr) showAuthMsg(suErr.message || 'Something went wrong. Try again.', 'error');
+          else if (su && su.user && !su.session) showAuthMsg('Account created! Check your email to verify, then sign in.', 'success');
+          // if a session came back, onAuthStateChange closes the modal and starts the welcome flow
+        } else {
+          btn.textContent = origText; btn.disabled = false;
+          showAuthMsg(error.message || 'Incorrect email or password.', 'error');
+        }
+      } else {
+        btn.textContent = origText; btn.disabled = false;
       }
       // On success, onAuthStateChange fires → modal closes automatically
     }
@@ -2812,10 +2826,10 @@
   <div id="authModal">
     <div class="auth-sheet">
       <div class="auth-sheet-head">
-        <span class="auth-sheet-title" id="authTitle">Welcome back</span>
+        <span class="auth-sheet-title" id="authTitle">Welcome</span>
         <button class="auth-close-btn" onclick="closeAuthModal()">&#x2715;</button>
       </div>
-      <p class="auth-sheet-sub" id="authSubtext">Discover &amp; share builds by designers.</p>
+      <p class="auth-sheet-sub" id="authSubtext">Discover &amp; share builds by designers</p>
       <!-- Mode tabs hidden -->
       <div class="auth-mode-tabs" style="display:none;">
         <button class="auth-mode-tab active" id="authTabSignin" onclick="setAuthMode('signin')">Sign in</button>
@@ -2836,9 +2850,6 @@
       <input class="auth-input auth-claim-hide" id="authEmail" type="email" placeholder="Your email address" autocomplete="email">
       <input class="auth-input auth-claim-hide" id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
       <button class="auth-submit auth-claim-hide" id="authSubmitBtn" onclick="handleAuth()">Sign in &#x2192;</button>
-      <p class="auth-footer auth-claim-hide" id="authFooterText">
-        Don&rsquo;t have an account? <span class="auth-footer-link" onclick="setAuthMode('signup')">Create one</span>
-      </p>
     </div>
   </div>
 
@@ -7220,7 +7231,7 @@ Download now for free : pasteryapp.xyz</div>
     initAuth();
   });
 </script>
-<script src="home-live.js?v=57"></script>
+<script src="home-live.js?v=58"></script>
 <script src="track.js?v=2"></script>
 </body>
 </html>
