@@ -740,7 +740,7 @@
   }
   .trending-scroll::-webkit-scrollbar { display: none; }
   /* more breathing room between the Trending cards and the wave banner below */
-  .trending-scroll + img { margin-top: 64px !important; }
+  .banner-img { margin-top: 64px !important; }
   /* ...and the same extra room below the banner, above "All builds from the community" */
   .nebuild-section .nebuild-heading { padding-top: 48px !important; }
   .trending-grid {
@@ -930,12 +930,12 @@
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    padding: 16px 6% 0;
-    scroll-padding-inline: 6%;
+    padding: 16px 10% 0;
+    scroll-padding-inline: 10%;
   }
   .botd-scroll::-webkit-scrollbar { display: none; }
   .botd-card {
-    width: 88vw;
+    width: 80vw;
     scroll-snap-align: center;
     transform: scale(0.89);
     transform-origin: center center;
@@ -3244,6 +3244,23 @@
     </div>
 
 
+  <!-- Trending this week -->
+  <div class="section">
+    <div class="spotlight-header" style="padding-top:40px;">
+      <span class="spotlight-emoji">🔥</span>
+      <div class="spotlight-glow-wrap">
+        <h2 class="spotlight-title">Trending</h2>
+      </div>
+      <p class="spotlight-sub"><span class="view-all-link" style="margin-left:0;font-size:11px;letter-spacing:0.5px;vertical-align:middle;" onclick="switchTab('trending')">View all</span></p>
+    </div>
+  </div>
+
+  <div class="trending-scroll">
+    <div class="trending-grid">
+    </div>
+  </div>
+
+
   <!-- Helpful builds for you -->
   <div class="helpful-section">
     <div class="spotlight-header" style="padding-top:40px;">
@@ -3331,23 +3348,7 @@
   </div><!-- end contributors bg -->
 
 
-  <!-- Trending this week -->
-  <div class="section">
-    <div class="spotlight-header">
-      <span class="spotlight-emoji">🔥</span>
-      <div class="spotlight-glow-wrap">
-        <h2 class="spotlight-title">Trending</h2>
-      </div>
-      <p class="spotlight-sub"><span class="view-all-link" style="margin-left:0;font-size:11px;letter-spacing:0.5px;vertical-align:middle;" onclick="switchTab('trending')">View all</span></p>
-    </div>
-  </div>
-
-  <div class="trending-scroll">
-    <div class="trending-grid">
-    </div>
-  </div>
-
-  <img src="https://ik.imagekit.io/424h6me27c/_s%20sd%20sd.png" style="width:100%;display:block;margin-top:32px;cursor:pointer;" alt="" onclick="openAuthModal()">
+  <img class="banner-img" src="https://ik.imagekit.io/424h6me27c/_s%20sd%20sd.png" style="width:100%;display:block;margin-top:32px;cursor:pointer;" alt="" onclick="openAuthModal()">
 
   <!-- New from the Community -->
   <div class="nebuild-section">
@@ -3390,8 +3391,8 @@
       <div class="inner-page-title">Community</div>
     </div>
     <div class="contrib-subtabs" id="contribSubtabs">
-      <button class="inner-page-tab active" onclick="setContribTab('all',this)">All</button>
-      <button class="inner-page-tab" onclick="setContribTab('new',this)">Just joined</button>
+      <button class="inner-page-tab active" onclick="setContribTab('new',this)">Just joined</button>
+      <button class="inner-page-tab" onclick="setContribTab('all',this)">All</button>
     </div>
     <div class="contrib-page-cards" id="contribPageCards"></div>
     <div class="bottom-pad"></div>
@@ -4707,7 +4708,7 @@
     </div>`;
   }
 
-  let _contribTab = 'all';
+  let _contribTab = 'new';
   let _contribCache = null; // cached Supabase profile+post data
 
   // Convert Supabase profile row → card shape used by the renderer
@@ -4738,6 +4739,7 @@
       live:      String(live.length).padStart(2,'0'),
       tags,
       joinedDays: daysAgo,
+      joinedAt:  new Date(p.created_at).getTime() || 0,
       joined,
       exp:       p.experience_years != null ? p.experience_years : 0,
       hasPosts:  posts.length > 0,
@@ -4757,7 +4759,7 @@
       container.innerHTML = '<div style="padding:32px 16px;text-align:center;color:#8492A6;font-family:Outfit,sans-serif;font-size:14px;">Loading…</div>';
       try {
         const [pr, po] = await Promise.all([
-          sb.from('profiles').select('*').not('role', 'is', null).order('created_at', { ascending: false }),
+          sb.from('profiles').select('*').order('created_at', { ascending: false }),   // everyone; each tab decides who to show
           sb.from('posts').select('profile_id, status, category, source'),
         ]);
         if (pr.error || po.error) throw (pr.error || po.error);
@@ -4781,16 +4783,19 @@
       _profileToCard(p, postRows, i+1, rankColors[i] || '#A07846')
     );
 
-    const source = allCards;
+    // "All" shows finished profiles; "Just joined" also shows brand-new members who haven't finished theirs yet
+    const NEW_DAYS = 14 * 864e5;
+    const source = _contribTab === 'new'
+      ? allCards.filter(c => c.isOwner || (c.organic && (c.roleOnly || Date.now() - c.joinedAt < NEW_DAYS)))
+      : allCards.filter(c => c.roleOnly);
     if (!source.length) { container.innerHTML = '<div style="padding:32px 16px;text-align:center;color:#8492A6;font-family:Outfit,sans-serif;font-size:14px;">No members yet.</div>'; return; }
 
     let cards;
     if (_contribTab === 'top10') {
       cards = source.filter(c => c.hasPosts).sort((a,b) => a.rank - b.rank).slice(0,10);
     } else if (_contribTab === 'new') {
-      // Just joined: the owner's own card + people who signed up on their own (seeded profiles are left out)
-      cards = source.filter(c => c.isOwner || c.organic)
-        .sort((a,b) => (b.isOwner - a.isOwner) || (a.joinedDays - b.joinedDays));
+      // Just joined: the owner's own card + people who signed up on their own (seeded profiles are left out), newest first
+      cards = [...source].sort((a,b) => b.joinedAt - a.joinedAt);   // most recently joined first, by the exact join time
     } else {
       cards = [...source].sort((a,b) => a.rank - b.rank);   // Community: most builds first
     }
@@ -6486,7 +6491,7 @@
     initAuth();
   });
 </script>
-<script src="home-live.js?v=60"></script>
+<script src="home-live.js?v=63"></script>
 <script src="track.js?v=3"></script>
 </body>
 </html>

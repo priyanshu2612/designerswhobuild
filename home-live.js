@@ -849,8 +849,8 @@
   function showSkeletons() {
     window._dwbLoad = 'loading';
     const set = (sel, html) => { const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (el) el.innerHTML = html; };
-    set('.botd-scroll', _sk('88vw', 'calc(88vw * 4 / 3)', 'border-radius:20px'));
-    set('#helpfulCards', _sk('88vw', 'calc(88vw * 4 / 3)', 'border-radius:20px;margin:0 6%'));
+    set('.botd-scroll', _sk('80vw', 'calc(80vw * 4 / 3)', 'border-radius:20px'));
+    set('#helpfulCards', _sk('80vw', 'calc(80vw * 4 / 3)', 'border-radius:20px;margin:0 10%'));
     set('.contributors-row', [1, 2, 3].map(() => _sk('208px', '330px')).join(''));
     set('.trending-grid', [1, 2, 3, 4, 5, 6].map(() => _sk('280px', '124px')).join(''));
     set('.hmiss-row', _sk('310px', '413px', 'border-radius:20px'));
