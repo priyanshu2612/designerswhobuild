@@ -637,6 +637,9 @@
       trendingData[k] = list.slice(0, 10).map((n, i) => legacyObj(n, i + 1));
     });
     const trend = pickDiverse(all, 10, { expw: 4 });
+    // Owner's pick: Brink always holds rank #5 (it takes the place of whatever would have been 5th)
+    const brink = all.find(n => /^Brink\b/i.test(n.title));
+    if (brink) { const k = trend.indexOf(brink); if (k > -1) { [trend[k], trend[4]] = [trend[4], trend[k]]; } else { trend[4] = brink; } }
     const grid = document.querySelector('.trending-grid');
     if (grid) {
       const rc = ['#FF8140', '#EFB351', '#596378'];

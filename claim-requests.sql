@@ -142,3 +142,9 @@ grant execute on function public.reject_claim(uuid) to authenticated;
 revoke execute on function public.claim_profile(uuid, boolean) from anon;
 revoke execute on function public.approve_claim(uuid) from anon;
 revoke execute on function public.reject_claim(uuid) from anon;
+
+
+-- ── Update: approval-only (applied as migration "claim_approval_only") ─────────────
+-- A matching display name proves nothing, so claim_profile() no longer links instantly:
+-- every claim files a pending request for the owner. claim_profile_by_name() is a no-op.
+-- (See the live function definitions in Supabase; they supersede the instant-link branch above.)
