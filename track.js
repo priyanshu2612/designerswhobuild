@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   try { if (localStorage.getItem('dwb_owner') === '1') return; } catch (e) {}
+  // never count local previews / dev copies of the site
+  var _h = location.hostname; if (_h === 'localhost' || _h === '127.0.0.1' || _h === '[::1]' || /\.(localhost|test)$/.test(_h)) return;
   var URL_ = 'https://lrhiwutrgypxulawjdri.supabase.co/rest/v1/rpc/track_event';
   var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxyaGl3dXRyZ3lweHVsYXdqZHJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgyMzU3OTQsImV4cCI6MjA5MzgxMTc5NH0.UU8_L67xLHJXwmA-0Ju7NtWoUUgCLGpJKgICIILaDT4';
   function rid() { return (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, ''); }
@@ -42,8 +44,20 @@
       var o = window[p[0]]; if (typeof o !== 'function') return;
       window[p[0]] = function () { send(p[1], document.body.getAttribute('data-tab') || 'home'); return o.apply(this, arguments); };
     });
-    setInterval(function () { if (!document.hidden) send('ping', lastPage); }, 30000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) send('ping', lastPage); });
+    // "live now" heartbeat: only while the tab is visible AND the person has touched the page in the last 5 minutes;
+    // never more than one per 25s and at most 120 per page load (an idle tab left open can't flood the stats)
+    var lastActive = Date.now(), lastPing = 0, pings = 0;
+    function maybePing() {
+      var n = Date.now();
+      if (document.hidden || n - lastActive > 5 * 60 * 1000 || n - lastPing < 25000 || pings >= 120) return;
+      lastPing = n; pings++; send('ping', lastPage);
+    }
+    ['pointerdown', 'touchstart', 'keydown', 'scroll', 'mousemove'].forEach(function (ev) {
+      addEventListener(ev, function () { lastActive = Date.now(); }, { passive: true, capture: true });
+    });
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { addEventListener(ev, maybePing, { passive: true, capture: true }); });
+    setInterval(maybePing, 30000);
+    document.addEventListener('visibilitychange', maybePing);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

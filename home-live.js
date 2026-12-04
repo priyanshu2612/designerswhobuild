@@ -611,6 +611,7 @@
     if (!el) return;
     const rc = ['#FF8140', '#EFB351', '#596378'];
     const list = window._trendList || [];
+    if (!list.length) { el.innerHTML = window._dwbLoad === 'error' ? window._dwbErrHtml() : '<div style="padding:16px;display:flex;flex-direction:column;gap:12px">' + _sk('100%', '300px', 'border-radius:20px') + _sk('100%', '300px', 'border-radius:20px') + '</div>'; return; }
     el.innerHTML = list.map((n, i) => {
       const card = heroCard(n, 'hmiss-card trend-card', i);
       return card.replace('<div class="hmiss-overlay"', `<div class="trend-rank" style="color:${rc[i] || '#293142'}">#${i + 1}</div><div class="hmiss-overlay"`);
@@ -624,6 +625,7 @@
   window.renderVibeCards = function (label) {
     const nodes = window._vibeNodes && window._vibeNodes[label];
     const el = document.getElementById('vibeCards');
+    if (el && !nodes) { el.innerHTML = window._dwbLoad === 'error' ? window._dwbErrHtml() : '<div style="padding:16px;display:flex;flex-direction:column;gap:12px">' + _sk('100%', '300px', 'border-radius:20px') + _sk('100%', '300px', 'border-radius:20px') + '</div>'; return; }
     if (!nodes || !el) { if (_origRenderVibe) _origRenderVibe(label); return; }
     el.innerHTML = nodes.map((n, i) => heroCard(n, 'hmiss-card trend-card', i)).join('');
     el.querySelectorAll('video.hmiss-video').forEach(v => { try { hmissObserver.observe(v); } catch (e) {} });
@@ -654,12 +656,10 @@
     if (!sec) return;
     const h = sec.querySelector('.h-black');
     if (h) h.textContent = 'All builds from the community';
-    const old = sec.querySelectorAll('.post-card');
-    if (!old.length) return;
     const holder = document.createElement('div');
     holder.id = 'homeLiveFeed';
-    old[0].parentNode.insertBefore(holder, old[0]);
-    old.forEach(c => c.remove());
+    const skel = document.getElementById('homeFeedSkel');
+    if (skel) { skel.parentNode.insertBefore(holder, skel); skel.remove(); } else sec.appendChild(holder);
     const list = demote([...posts].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)), p => (p.profiles && p.profiles.name) || '');
     const STEP = 5;
     let shown = 0;
@@ -833,6 +833,48 @@
   // The note now lives in the hamburger menu (A quick, honest note) — it no longer pops up on first visit.
   window.openDisclaimer = firstVisitSheet;
 
+  // ── Loading skeletons + error state (never placeholder people) ──
+  window._dwbLoad = 'loading';   // 'loading' | 'ok' | 'error'
+  (function () {
+    const css = document.createElement('style');
+    css.textContent = '.dwb-skel{background:linear-gradient(100deg,#EEF1F6 30%,#F8F9FC 50%,#EEF1F6 70%);background-size:300% 100%;animation:dwbShim 1.4s linear infinite;border-radius:16px;flex-shrink:0}@keyframes dwbShim{to{background-position:-300% 0}}'
+      + '.dwb-err{margin:16px;padding:26px 20px;border:1.5px dashed #D5DAE5;border-radius:18px;text-align:center;font-family:Outfit,sans-serif;background:#FAFBFD}.dwb-err-t{font-size:16px;font-weight:700;color:#10192D}.dwb-err-s{font-size:14px;color:#717684;margin-top:4px}'
+      + '.dwb-err button{margin-top:14px;border:1.5px solid #3169ED;background:#fff;color:#3169ED;font:600 14px Outfit,sans-serif;padding:9px 18px;border-radius:10px;cursor:pointer}'
+      + '.dwb-err.mini{padding:14px;margin:8px 16px}.dwb-err.mini .dwb-err-t{font-size:14px;font-weight:600}'
+      + '.botd-scroll>.dwb-err,.helpful-cards>.dwb-err{flex:0 0 calc(100vw - 32px);margin:0}';
+    document.head.appendChild(css);
+  })();
+  window._dwbErrHtml = (retry, mini) => `<div class="dwb-err${mini ? ' mini' : ''}"><div class="dwb-err-t">We couldn’t load this right now</div>${mini ? '' : '<div class="dwb-err-s">Please check your connection and try again.</div>'}<button type="button" onclick="${retry || 'dwbRetryLoad()'}">Try again</button></div>`;
+  const _sk = (w, h, extra) => `<div class="dwb-skel" style="width:${w};height:${h};${extra || ''}"></div>`;
+  function showSkeletons() {
+    window._dwbLoad = 'loading';
+    const set = (sel, html) => { const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (el) el.innerHTML = html; };
+    set('.botd-scroll', _sk('88vw', 'calc(88vw * 4 / 3)', 'border-radius:20px'));
+    set('#helpfulCards', _sk('88vw', 'calc(88vw * 4 / 3)', 'border-radius:20px;margin:0 6%'));
+    set('.contributors-row', [1, 2, 3].map(() => _sk('208px', '330px')).join(''));
+    set('.trending-grid', [1, 2, 3, 4, 5, 6].map(() => _sk('280px', '124px')).join(''));
+    set('.hmiss-row', _sk('310px', '413px', 'border-radius:20px'));
+    const sec = document.querySelector('.nebuild-section');
+    if (sec) {
+      let f = document.getElementById('homeFeedSkel');
+      if (!f) { f = document.createElement('div'); f.id = 'homeFeedSkel'; sec.appendChild(f); }
+      f.innerHTML = '<div style="padding:18px 16px;display:flex;flex-direction:column;gap:14px">' + _sk('100%', '70px', 'border-radius:14px') + _sk('100%', '300px', 'border-radius:14px') + _sk('100%', '70px', 'border-radius:14px') + '</div>';
+    }
+  }
+  function showLoadError() {
+    window._dwbLoad = 'error';
+    const set = (sel, html) => { const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (el) el.innerHTML = html; };
+    set('.botd-scroll', window._dwbErrHtml());
+    set('#helpfulCards', window._dwbErrHtml('dwbRetryLoad()', true));
+    set('.contributors-row', window._dwbErrHtml('dwbRetryLoad()', true));
+    set('.trending-grid', '<div style="width:calc(100vw - 32px)">' + window._dwbErrHtml('dwbRetryLoad()', true) + '</div>');
+    set('.hmiss-row', window._dwbErrHtml('dwbRetryLoad()', true));
+    const f = document.getElementById('homeFeedSkel'); if (f) f.innerHTML = window._dwbErrHtml();
+    ['renderTrendPage', 'renderVibeCards'].forEach(() => {});
+  }
+  window.dwbRetryLoad = function () { showSkeletons(); run(); };
+  showSkeletons();
+
   // ───────────────────────── boot ─────────────────────────
   let _booted = false;
   async function run() {
@@ -847,9 +889,9 @@
       } catch (e) { /* network hiccup: retry */ }
       if (!data && attempt < 2) await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
     }
-    if (!data) return; // keep static fallback (a later "online" event tries once more)
+    if (!data) { showLoadError(); return; }   // a later "online" event (or the Try again button) tries once more
     try {
-      _booted = true;
+      _booted = true; window._dwbLoad = 'ok';
       const usable = data.filter(p => String(p.title || '').trim().length >= 15 && p.profiles);
       const ranked = usable.map(norm).sort((a, b) => b.score - a.score);
       const all = demote(ranked);
@@ -865,7 +907,7 @@
       buildTrending(all);
       buildCommunityFeed(usable);
     } catch (e) {
-      console.warn('home-live: falling back to static homepage', e);
+      console.warn('home-live: build failed', e); showLoadError();
     }
   }
   window.addEventListener('online', () => { if (!_booted) run(); });
