@@ -374,3 +374,6 @@ body.dsk .header-card:has(.hero-ctasection.hidden) .hero-sub { margin-bottom:0; 
 
 /* "Is this your profile?" bar: centred on the page content (not the window, which includes the sidebar) */
 body.dsk #claimBar { left:calc(50% + 100px); bottom:24px; }
+
+/* Logged-in users: no "Your builds deserve an audience" banner */
+body.dsk:has(.hero-ctasection.hidden) .dear { display:none !important; }
