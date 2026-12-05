@@ -76,7 +76,7 @@
   var sh = trendHead.querySelector('.spotlight-header'); if (sh) sh.style.paddingTop = '0';
 
   
-  // ── right column: Latest posts, Just joined (then Trending); each has a View all link ──
+  // ── right column: Just joined (then Trending); each has a View all link. (Latest builds now lives in the main column.) ──
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); };
   var ago = function (iso) {
     var t = new Date(iso).getTime(); if (!t) return '';
@@ -95,31 +95,11 @@
       '<div class="dsk-comm-list"></div>';
     return el;
   };
-  var latest = panel('📝', 'Latest posts', "switchTab('feed')", 'dsk-latest');
   var joined = panel('👋', 'Just joined', "switchTab('contributors')", 'dsk-joined');
-  side.insertBefore(latest, tp); side.insertBefore(joined, tp);
+  side.insertBefore(joined, tp);
   var avatar = function (src, name) { return '<img src="' + esc(src) + '" alt="" data-name="' + esc(name) + '" onerror="window._onAvatarErr && _onAvatarErr(this)">'; };
   var empty = function (el, msg) { el.querySelector('.dsk-comm-list').innerHTML = '<div class="dsk-comm-sub" style="padding:8px 4px;">' + msg + '</div>'; };
 
-  var loadLatest = async function () {
-    try {
-      var r = await sb.from('posts').select('id,title,created_at,media_layout,media_urls,media_video_url,profiles(id,name,role,company,avatar_url)').order('created_at', { ascending: false }).limit(20);
-      var rows = (r.data || []).filter(function (p) { return p.profiles && String(p.title || '').trim().length >= 15; }).slice(0, 4);
-      if (!rows.length) return empty(latest, 'No posts yet.');
-      latest.querySelector('.dsk-comm-list').innerHTML = rows.map(function (p) {
-        var mu = Array.isArray(p.media_urls) ? p.media_urls : [];
-        // the thumbnail is always the post's own media (never the author's avatar)
-        var thumb = '';
-        if (mu[0]) thumb = '<img class="sq" src="' + esc(mu[0]) + '" alt="">';
-        else if (window.dwbYtThumb && window.dwbYtThumb(p.media_video_url)) thumb = '<img class="sq" src="' + esc(window.dwbYtThumb(p.media_video_url)) + '" alt="">';
-        else if (p.media_layout === 'video' && p.media_video_url) thumb = '<video class="sq" src="' + esc(p.media_video_url) + '#t=0.5" muted playsinline preload="metadata"></video>';
-        else if (mu[0]) thumb = '<img class="sq" src="' + esc(mu[0]) + '" alt="">';
-        return '<div class="dsk-comm-row" onclick="openPostDetail(\'' + esc(p.id) + '\')">' + thumb +
-          '<div class="dsk-comm-txt"><div class="dsk-comm-name">' + esc(p.title) + '</div>' +
-          '<div class="dsk-comm-sub">' + esc(p.profiles.name) + ' · ' + ago(p.created_at) + '</div></div></div>';
-      }).join('');
-    } catch (e) { empty(latest, 'Couldn’t load.'); }
-  };
   var loadJoined = async function () {
     try {
       var r = await sb.from('profiles').select('id,name,role,company,avatar_url,created_at,auth_id').not('auth_id', 'is', null).order('created_at', { ascending: false }).limit(12);
@@ -133,7 +113,7 @@
       }).join('');
     } catch (e) { empty(joined, 'Couldn’t load.'); }
   };
-  loadLatest(); loadJoined();
+  loadJoined();
   // sticky: once the column's bottom reaches the viewport bottom it stays put
   var stick = function () {
     var top = Math.min(24, window.innerHeight - side.offsetHeight - 20);
