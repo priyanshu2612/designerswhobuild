@@ -2180,7 +2180,7 @@
   .wc-confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; opacity: 0; }
   #welcomeCelebrate.show .wc-confetti i { animation: wcFall 2s ease-in forwards; }
   @keyframes wcFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(105vh) rotate(520deg); opacity: 1; } }
-  .setup-close { position: absolute; top: 14px; right: 14px; z-index: 2; padding: 4px 8px; }
+  .setup-close { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; margin-right: -4px; font-size: 22px; }
 
   /* ── Profile setup / edit sheet ──────────────── */
   #profileSetupModal, #editProfileModal {
@@ -2854,7 +2854,7 @@
   .fb-success-title { font-size: 18px; font-weight: 700; color: #10192D; margin-bottom: 6px; }
   .fb-success-sub { font-size: 14px; color: #596378; line-height: 1.5; }
 </style>
-<link rel="stylesheet" href="desktop.css?v=63" media="(min-width:1024px)">
+<link rel="stylesheet" href="desktop.css?v=65" media="(min-width:1024px)">
 </head>
 <body>
 <div class="phone">
@@ -3080,13 +3080,15 @@
 
   <!-- Profile Setup Modal (shown once after first login) -->
   <div id="profileSetupModal">
-    <div class="setup-sheet" style="position:relative;">
-      <button type="button" class="auth-close-btn setup-close" onclick="closeProfileSetup()" aria-label="Close">&#x2715;</button>
-      <div class="auth-sheet-head" style="padding-right:34px;">
+    <div class="setup-sheet">
+      <div class="auth-sheet-head" style="align-items:center;">
         <span class="auth-sheet-title">Complete your profile 👋</span>
-        <div class="setup-steps" style="margin-bottom:0;">
-          <div class="setup-step-dot active" id="setupDot1"></div>
-          <div class="setup-step-dot" id="setupDot2"></div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="setup-steps" style="margin-bottom:0;">
+            <div class="setup-step-dot active" id="setupDot1"></div>
+            <div class="setup-step-dot" id="setupDot2"></div>
+          </div>
+          <button type="button" class="auth-close-btn setup-close" onclick="closeProfileSetup()" aria-label="Close">&#x2715;</button>
         </div>
       </div>
       <div class="auth-msg" id="setupMsg"></div>
@@ -5119,8 +5121,12 @@
   function closeProfileSetup() { document.getElementById('profileSetupModal').classList.remove('open'); }
 
   // ── Profile completion check ────────────────────
-  function checkProfileComplete() {
+  function checkProfileComplete(force) {
     if (currentProfile && !currentProfile.role) {
+      // Ask once per person per device — not on every visit. (They can always finish it from their Profile tab.)
+      const _k = 'dwb_setup_prompt_' + currentProfile.id;
+      if (!force) { try { if (localStorage.getItem(_k)) return; } catch (e) {} }
+      try { localStorage.setItem(_k, '1'); } catch (e) {}
       document.getElementById('setup-name').value = currentProfile.name || '';
       document.getElementById('setup-role').value = '';
       document.getElementById('setup-company').value = '';
@@ -5312,6 +5318,9 @@
     } else if (currentProfile) {
       const { data: posts } = await sb.from('posts').select('*, reactions(type), comments(id)').eq('profile_id', currentProfile.id).order('created_at', { ascending: false });
       renderProfileView(container, currentProfile, posts || [], true);
+      if (!currentProfile.role) {   // gentle, permanent nudge instead of a pop-up on every visit
+        container.insertAdjacentHTML('afterbegin', '<div style="margin:12px 16px 0;padding:14px 16px;border-radius:14px;background:#EEF3FD;display:flex;align-items:center;gap:12px;font-family:Outfit,sans-serif;"><div style="flex:1;font-size:14px;color:#10192D;line-height:1.35;"><b>Finish your profile</b><br><span style="color:#596378;">Add your role and company so people can find you.</span></div><button type="button" onclick="checkProfileComplete(true)" style="border:0;background:#3169ED;color:#fff;font:600 14px Outfit,sans-serif;padding:10px 14px;border-radius:10px;cursor:pointer;">Complete</button></div>');
+      }
     } else {
       container.innerHTML = `
         <div class="profile-nudge">
@@ -6598,7 +6607,7 @@
     initAuth();
   });
 </script>
-<script src="home-live.js?v=74"></script>
+<script src="home-live.js?v=76"></script>
 <script src="track.js?v=3"></script>
 <script src="desktop.js?v=11"></script>
 </body>

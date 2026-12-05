@@ -64,7 +64,8 @@ body.dsk .dsk-side .trending-grid .project-card:nth-child(n+5) { display:none; }
 .dsk-comm-txt { min-width:0; flex:1; }
 .dsk-comm-name { font:600 15px/1.25 'Outfit',sans-serif; color:#10192D; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .dsk-comm-sub { font:400 13px/1.3 'Outfit',sans-serif; color:#8A91A3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.dsk-comm-n { font:600 12px/1 'Outfit',sans-serif; color:#3169ED; background:#EEF3FD; border-radius:999px; padding:6px 10px; flex:none; }
+.dsk-comm-n { display:inline-flex; align-items:center; gap:6px; font:600 12px/1 'Outfit',sans-serif; color:#10192D; background:none; padding:0; flex:none; white-space:nowrap; }
+.dsk-comm-n::before { content:''; width:8px; height:8px; border-radius:50%; background:#2BD576; box-shadow:0 0 0 0 rgba(43,213,118,.65); animation:ldPulse 1.8s infinite; flex:none; }   /* identical to the dot on the Latest builds cards */
 
 /* side column: room for the rank badges that hang off the card edge; left-aligned headings */
 .dsk-side { padding-left:16px; margin-left:-16px; }
@@ -94,7 +95,7 @@ body.dsk .dsk-side .card-app-name { font-size:14px; }
 .dsk-comm-row img { width:38px; height:38px; }
 .dsk-comm-name { font-size:14px; }
 .dsk-comm-sub { font-size:12px; }
-.dsk-comm-n { font-size:11px; padding:5px 9px; }
+.dsk-comm-n { font-size:11px; }
 .dsk-side { padding-left:16px; margin-left:-16px; }
 body.dsk .dsk-side .spotlight-glow-wrap::before { display:none; }
 body.dsk .dsk-side .spotlight-glow-wrap { padding:2px 0; clip-path:none; }
@@ -304,7 +305,7 @@ body.dsk .dear-top { font-size:26px; text-wrap:nowrap; white-space:nowrap; }
 body.dsk .dear-top em { font-size:28px; }
 body.dsk .dear-big { font-size:15px; white-space:nowrap; text-wrap:nowrap; }
 body.dsk .dear-cta { display:flex; align-items:center; gap:16px; margin-top:16px; }
-body.dsk .dear-cta .dear-join { margin:0; border-radius:8px; }
+body.dsk .dear-cta .dear-join { margin:0; border-radius:12px; }   /* same radius as the sidebar "Share a build" button */
 body.dsk .dear-cta .dear-proof { margin:0; flex:none; }
 body.dsk .dp-t { white-space:nowrap; }
 
