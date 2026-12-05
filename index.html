@@ -3285,8 +3285,23 @@
     </div>
   </div>
 
+  <!-- Latest builds (newest first) -->
+  <div class="spotlight-header" style="padding-top:36px;">
+    <span class="spotlight-emoji">⚡</span>
+    <div class="spotlight-glow-wrap">
+      <h2 class="spotlight-title">Latest builds</h2>
+    </div>
+    <p class="spotlight-sub">Just shipped, hot off the keyboard</p>
+  </div>
+
+  <div class="latest-wrap">
+    <button type="button" class="latest-arrow prev" aria-label="Previous" onclick="dwbLatestScroll(-1)">&#x2039;</button>
+    <div class="botd-scroll latest-scroll" id="latestCards"></div>
+    <button type="button" class="latest-arrow next" aria-label="Next" onclick="dwbLatestScroll(1)">&#x203A;</button>
+  </div>
+
   <!-- Builds of the day -->
-  <div class="spotlight-header">
+  <div class="spotlight-header" style="padding-top:40px;">
     <span class="spotlight-emoji">✨</span>
     <div class="spotlight-glow-wrap">
       <h2 class="spotlight-title">Must checkout builds</h2>
@@ -3294,7 +3309,7 @@
     <p class="spotlight-sub">Short demos worth a watch</p>
   </div>
 
-  <div class="botd-scroll">
+  <div class="botd-scroll" id="botdCards">
     </div>
 
 
@@ -3876,7 +3891,7 @@
 
   // ── Builds of the day hero card ──────────────────
   function _updateBotdHero() {
-    const s = document.querySelector('.botd-scroll');
+    const s = document.querySelector('#botdCards');
     if (!s) return;
     const cx = s.scrollLeft + s.clientWidth / 2;
     let hero = null, minDist = Infinity;
@@ -3892,7 +3907,7 @@
       if (v) { isHero ? v.play().catch(() => {}) : v.pause(); }
     });
   }
-  const _botdScroll = document.querySelector('.botd-scroll');
+  const _botdScroll = document.querySelector('#botdCards');
   if (_botdScroll) {
     _botdScroll.addEventListener('scroll', _updateBotdHero, { passive: true });
     _updateBotdHero();
@@ -6583,7 +6598,7 @@
     initAuth();
   });
 </script>
-<script src="home-live.js?v=71"></script>
+<script src="home-live.js?v=74"></script>
 <script src="track.js?v=3"></script>
 <script src="desktop.js?v=10"></script>
 </body>

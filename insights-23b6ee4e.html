@@ -245,8 +245,9 @@
     const sourced = new Set(po.data.filter(p => p.source).map(p => p.profile_id));
     const cnt = {}; po.data.forEach(p => cnt[p.profile_id] = (cnt[p.profile_id] || 0) + 1);
     const byId = Object.fromEntries(pr.data.map(p => [p.id, p]));
-    const builders = pr.data.map(p => ({...p, posts: cnt[p.id] || 0, claimed: !!p.auth_id, seeded: !p.auth_id || sourced.has(p.id)}));
-    dirData = { builders, posts: po.data.map(p => ({...p, author: byId[p.profile_id]?.name || '–'})) };
+    const byNewest = (x, y) => new Date(y.created_at) - new Date(x.created_at);   // latest first, everywhere in the Directory
+    const builders = pr.data.map(p => ({...p, posts: cnt[p.id] || 0, claimed: !!p.auth_id, seeded: !p.auth_id || sourced.has(p.id)})).sort(byNewest);
+    dirData = { builders, posts: po.data.map(p => ({...p, author: byId[p.profile_id]?.name || '–'})).sort(byNewest) };
     renderDir();
   }
 

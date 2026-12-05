@@ -81,17 +81,22 @@
   ];
 
   // ── Hero-style card (Builds of the day + Spotlight) ──
-  // ── Aspect-aware video fit: portrait/square fill the card; landscape is letterboxed over a live blurred backdrop ──
+  // ── Aspect-aware media fit (videos AND pictures): portrait/square fill the card; landscape is shown whole over a blurred backdrop ──
   (function () {
     const css = document.createElement('style');
     css.textContent = '.hmiss-card,.botd-card{clip-path:inset(0 round 20px);-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}.hmiss-video.fit-contain{object-fit:contain}.hmiss-bgc{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(22px) saturate(1.25);opacity:.9;pointer-events:none}';
     document.head.appendChild(css);
     function fit(v) {
-      if (!v || v.tagName !== 'VIDEO' || v._fitDone || !v.videoWidth) return;
+      const isImg = !!v && v.tagName === 'IMG';
+      if (!v || (v.tagName !== 'VIDEO' && !isImg) || v._fitDone) return;
+      const W = isImg ? v.naturalWidth : v.videoWidth, H = isImg ? v.naturalHeight : v.videoHeight;
+      if (!W || !H) return;
       v._fitDone = true;
       const oc = (v.parentElement && v.parentElement.getAttribute('onclick')) || '';
       if (/1e264947-3888-44a5-acb0-4e2fb89cc694|f0f612a2-319b-4a94-9a70-64467681b2b6/.test(oc)) return;   // Snowboard game + Vibe Village: always fill the card
-      if (v.videoWidth / v.videoHeight <= 1.0) return;     // portrait + square: keep filling the card
+      // videos: portrait + square keep filling the card. Pictures (screenshots!) are shown whole unless filling would cut off
+      // less than ~15% (card is 3:4, so only ratios between 0.64 and 0.88 still fill it)
+      if (isImg ? (W / H > 0.6375 && W / H <= 0.882) : (W / H <= 1.0)) return;
       v.classList.add('fit-contain');
       const card = v.parentElement;
       const cv = document.createElement('canvas'); cv.className = 'hmiss-bgc'; cv.width = 64; cv.height = 64;
@@ -102,10 +107,12 @@
       const loop = t => { if (t - last > 90) { draw(); last = t; } raf = v.paused ? 0 : requestAnimationFrame(loop); };
       v.addEventListener('play', () => { if (!raf) raf = requestAnimationFrame(loop); });
       v.addEventListener('loadeddata', draw); v.addEventListener('seeked', draw); v.addEventListener('pause', draw);
-      draw(); if (!v.paused && !raf) raf = requestAnimationFrame(loop);
+      draw();
+      if (isImg) return;   // a picture only needs its backdrop drawn once
+      if (!v.paused && !raf) raf = requestAnimationFrame(loop);
     }
-    ['loadedmetadata', 'loadeddata'].forEach(ev => document.addEventListener(ev, e => { if (e.target.classList && e.target.classList.contains('hmiss-video')) fit(e.target); }, true));
-    const scan = () => document.querySelectorAll('video.hmiss-video').forEach(fit);
+    ['loadedmetadata', 'loadeddata', 'load'].forEach(ev => document.addEventListener(ev, e => { if (e.target.classList && e.target.classList.contains('hmiss-video')) fit(e.target); }, true));
+    const scan = () => document.querySelectorAll('video.hmiss-video, img.hmiss-video').forEach(fit);
     setInterval(scan, 1500);
   })();
 
@@ -428,7 +435,7 @@
 
   // ───────────────────────── sections ─────────────────────────
   function buildBotd(all) {
-    const el = document.querySelector('.botd-scroll');
+    const el = document.querySelector('#botdCards');
     if (!el) return;
     // Owner's fixed order: Rhea Thampy's Desktop stickers → Vibe Village → Snake → Stash → Motion Folios → Chandi Agarwal's Numi
     const PINNED = [/^Desktop stickers/i, /^Vibe Village/i, /^Snake, redesigned/i, /^Stash/i, /^Motion Folios/i, /^Numi/i];
@@ -568,6 +575,39 @@
     document.querySelectorAll('.community-tab').forEach(t => t.classList.remove('active'));
     if (btn) btn.classList.add('active');
     renderSpotlight(tab);
+  };
+
+  // ── Latest builds: newest first, each card says when it was posted (green dot, top left) ──
+  function _postedAgo(iso) {
+    const m = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+    if (m < 2) return 'Just now';
+    if (m < 60) return m + 'm ago';
+    const hr = Math.floor(m / 60);
+    if (hr < 24) return hr + 'h ago';
+    const d = Math.floor(hr / 24);
+    return d === 1 ? 'Yesterday' : d + 'd ago';
+  }
+  function buildLatest(all) {
+    const el = document.getElementById('latestCards');
+    if (!el) return;
+    const list = [...all].sort((a, b) => new Date(b.created) - new Date(a.created)).slice(0, 8);
+    el.scrollLeft = 0;
+    el.innerHTML = list.map((n, i) => heroCard(n, 'botd-card', i)
+      .replace('<div class="hmiss-overlay"', `<div class="latest-when"><i></i>${esc(_postedAgo(n.created))}</div><div class="hmiss-overlay"`)).join('');
+    el.querySelectorAll('video.hmiss-video').forEach(v => { try { hmissObserver.observe(v); } catch (e) {} });
+    if (!el._heroBound) { el.addEventListener('scroll', () => { updateHero(el); syncLatestArrows(); }, { passive: true }); el._heroBound = true; }
+    updateHero(el); syncLatestArrows();
+  }
+  function syncLatestArrows() {
+    const el = document.getElementById('latestCards'), w = el && el.parentElement;
+    if (!w) return;
+    w.querySelector('.prev').style.visibility = el.scrollLeft > 8 ? 'visible' : 'hidden';
+    w.querySelector('.next').style.visibility = el.scrollLeft + el.clientWidth < el.scrollWidth - 8 ? 'visible' : 'hidden';
+  }
+  window.dwbLatestScroll = function (dir) {
+    const el = document.getElementById('latestCards'); if (!el) return;
+    const card = el.querySelector('.botd-card');
+    el.scrollBy({ left: dir * ((card ? card.offsetWidth : 340) + 12), behavior: 'smooth' });
   };
 
   function buildContributors(all) {
@@ -732,6 +772,14 @@
     .post-source svg { flex-shrink:0; position:relative; top:1px; }
     .card-time:has(.hot-count:empty) { display:none; }
     .helpful-carousel { margin-top:0; padding-top:0 !important; }
+    .latest-wrap { position:relative; }
+    .latest-scroll .botd-card { width:min(80vw, 360px); }
+    .latest-when { position:absolute; top:12px; left:12px; z-index:4; display:flex; align-items:center; gap:7px; padding:6px 12px 6px 10px; border-radius:999px; background:rgba(16,25,45,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:#fff; font:600 12px/1 'Outfit',sans-serif; letter-spacing:.1px; }
+    .latest-when i { width:8px; height:8px; border-radius:50%; background:#2BD576; box-shadow:0 0 0 0 rgba(43,213,118,.65); animation:ldPulse 1.8s infinite; }
+    @keyframes ldPulse { 70% { box-shadow:0 0 0 7px rgba(43,213,118,0); } 100% { box-shadow:0 0 0 0 rgba(43,213,118,0); } }
+    .latest-arrow { display:none; position:absolute; top:50%; z-index:6; width:42px; height:42px; margin-top:-12px; border-radius:50%; border:0; background:rgba(16,25,45,.78); color:#fff; font:400 28px/1 'Outfit',sans-serif; cursor:pointer; align-items:center; justify-content:center; padding:0 0 3px; }
+    .latest-arrow.prev { left:14px; } .latest-arrow.next { right:14px; }
+    @media (hover:hover) and (min-width:820px) { .latest-arrow { display:flex; } }
     /* Founding contributors (home) — clean hierarchy: name > role > company, then a divider and one pill row */
     .contributors-row .contributor-card { padding-bottom: 16px; }
     .contributors-row .contrib-av-wrap + .contrib-name + .contrib-role { margin-bottom:0; }
@@ -862,7 +910,8 @@
   function showSkeletons() {
     window._dwbLoad = 'loading';
     const set = (sel, html) => { const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (el) el.innerHTML = html; };
-    set('.botd-scroll', _sk('80vw', 'calc(80vw * 4 / 3)', 'border-radius:20px'));
+    set('#botdCards', _sk('80vw', 'calc(80vw * 4 / 3)', 'border-radius:20px'));
+    set('#latestCards', _sk('80vw', 'calc(80vw * 4 / 3)', 'border-radius:20px'));
     set('#helpfulCards', _sk('80vw', 'calc(80vw * 4 / 3)', 'border-radius:20px;margin:0 10%'));
     set('.contributors-row', [1, 2, 3].map(() => _sk('208px', '330px')).join(''));
     set('.trending-grid', [1, 2, 3, 4, 5, 6].map(() => _sk('280px', '124px')).join(''));
@@ -877,7 +926,8 @@
   function showLoadError() {
     window._dwbLoad = 'error';
     const set = (sel, html) => { const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (el) el.innerHTML = html; };
-    set('.botd-scroll', window._dwbErrHtml());
+    set('#botdCards', window._dwbErrHtml());
+    set('#latestCards', window._dwbErrHtml());
     set('#helpfulCards', window._dwbErrHtml('dwbRetryLoad()', true));
     set('.contributors-row', window._dwbErrHtml('dwbRetryLoad()', true));
     set('.trending-grid', '<div style="width:calc(100vw - 32px)">' + window._dwbErrHtml('dwbRetryLoad()', true) + '</div>');
@@ -911,6 +961,7 @@
       all.forEach(registerDetail);
       _spotAll = all;
       RANK = new Map(all.map((n, i) => [n.id, i]));
+      buildLatest(all);
       buildBotd(all);
       buildHelpful(all);
       buildVibes(all);
