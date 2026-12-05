@@ -122,7 +122,7 @@ body.dsk #view-contributors .inner-page-header, body.dsk #view-contributors .con
 body.dsk #view-contributors .contrib-page-cards > * { grid-column:auto !important; width:auto !important; }
 
 /* Trending + Feed pages: narrower centred column */
-body.dsk .tab-view#view-trending, body.dsk .tab-view#view-feed { max-width:560px !important; }
+body.dsk .tab-view#view-trending, body.dsk .tab-view#view-feed, body.dsk .tab-view#view-postdetail { max-width:560px !important; margin-left:auto; margin-right:auto; }
 
 /* Feed tab: posts as bordered cards; media with rounded corners (also on the homepage feed) */
 body.dsk #feedPosts { padding:0 0 8px; }

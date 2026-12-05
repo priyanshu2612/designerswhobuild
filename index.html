@@ -1611,6 +1611,7 @@
     justify-content: center;
   }
   .post-media-video.ratio-landscape { aspect-ratio: 16/9; max-height: 260px; }
+  .post-media-video.ratio-landscape:has(> iframe) { max-height: none; }
   .post-media-video.ratio-square    { aspect-ratio: 1/1;  max-height: 420px; }
   .post-media-video.ratio-portrait  { aspect-ratio: 9/16; max-height: 560px; }
   .video-play-btn {
