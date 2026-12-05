@@ -266,6 +266,18 @@
     return 'https://ik.imagekit.io/424h6me27c/MobileD.png'; // default
   }
 
+  // ── YouTube links can't play in a <video> tag: detect them so they can be embedded instead ──
+  window.dwbYtId = function (url) {
+    const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  };
+  window.dwbYtShort = function (url) { return /youtube\.com\/shorts\//.test(String(url || '')); };
+  window.dwbYtThumb = function (url) { const id = window.dwbYtId(url); return id ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : null; };
+  window.dwbYtEmbed = function (url, style) {
+    const id = window.dwbYtId(url); if (!id) return '';
+    return '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1" title="Video" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="' + (style || 'position:absolute;inset:0;width:100%;height:100%;border:0;') + '"></iframe>';
+  };
+
   // ── Full post card renderer (for Supabase-loaded feed) ──
   function renderFullPostCard(p) {
     const pr  = p.profiles || {};
@@ -322,6 +334,8 @@
           <div class="g5-cell"><img src="${mu[3]}" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
         </div>
       </div>`;
+    } else if (p.media_layout === 'video' && window.dwbYtId(p.media_video_url)) {
+      media = `<div class="post-media-video ${window.dwbYtShort(p.media_video_url) ? 'ratio-portrait' : 'ratio-landscape'}" style="background:#000;">${window.dwbYtEmbed(p.media_video_url)}</div>`;
     } else if (p.media_layout === 'video' && p.media_video_url) {
       media = `<div class="post-media-video" style="background:#000;cursor:pointer;" onclick="togglePostVideo(this)">
         <video class="post-video" src="${p.media_video_url}#t=0.1" loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0;"></video>
@@ -2840,7 +2854,7 @@
   .fb-success-title { font-size: 18px; font-weight: 700; color: #10192D; margin-bottom: 6px; }
   .fb-success-sub { font-size: 14px; color: #596378; line-height: 1.5; }
 </style>
-<link rel="stylesheet" href="desktop.css?v=57" media="(min-width:1024px)">
+<link rel="stylesheet" href="desktop.css?v=63" media="(min-width:1024px)">
 </head>
 <body>
 <div class="phone">
@@ -4016,6 +4030,7 @@
     const base = 'width:64px;height:64px;border-radius:14px;object-fit:cover;display:block;';
     const img = (p.media_urls || []).find(Boolean);
     if (img) return `<img src="${img}" style="${base}background:#EEF2FF;" alt="" loading="lazy">`;
+    if (p.media_video_url && window.dwbYtThumb(p.media_video_url)) return `<img src="${window.dwbYtThumb(p.media_video_url)}" style="${base}background:#10192D;" alt="" loading="lazy">`;
     if (p.media_video_url) return `<video src="${p.media_video_url}#t=0.1" muted playsinline preload="metadata" disablepictureinpicture style="${base}background:#10192D;pointer-events:none;"></video>`;
     if (p.thumbnail_url) return `<img src="${p.thumbnail_url}" style="${base}" alt="">`;
     const cats = (Array.isArray(p.post_categories) ? p.post_categories : []).map(c => String(c).toLowerCase());
@@ -6067,7 +6082,10 @@
 
     // Hero = the post's media (video → image strip → single image); placeholder icon only when there is no media
     let heroHtml;
-    if (data.video) {
+    const _ytUrl = data.raw && data.raw.media_video_url;
+    if (_ytUrl && window.dwbYtId(_ytUrl)) {
+      heroHtml = `<div style="position:relative;width:100%;aspect-ratio:${window.dwbYtShort(_ytUrl) ? '9/16' : '16/9'};max-height:75vh;background:#000;">${window.dwbYtEmbed(_ytUrl)}</div>`;
+    } else if (data.video) {
       heroHtml = `<video class="pd-hero-video" src="${data.video}" controls autoplay muted loop playsinline preload="metadata" style="aspect-ratio:auto;height:auto;max-height:75vh;object-fit:contain;background:#000;"></video>`;
     } else if (data.images && data.images.length > 1) {
       heroHtml = `<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;">${data.images.map(src => `<img src="${src}" alt="${data.title}" style="flex:0 0 100%;width:100%;max-height:75vh;object-fit:contain;scroll-snap-align:start;background:#10192D;display:block;">`).join('')}</div>`;
@@ -6565,8 +6583,8 @@
     initAuth();
   });
 </script>
-<script src="home-live.js?v=70"></script>
+<script src="home-live.js?v=71"></script>
 <script src="track.js?v=3"></script>
-<script src="desktop.js?v=9"></script>
+<script src="desktop.js?v=10"></script>
 </body>
 </html>

@@ -110,7 +110,9 @@
         var mu = Array.isArray(p.media_urls) ? p.media_urls : [];
         // the thumbnail is always the post's own media (never the author's avatar)
         var thumb = '';
-        if (p.media_layout === 'video' && p.media_video_url) thumb = '<video class="sq" src="' + esc(p.media_video_url) + '#t=0.5" muted playsinline preload="metadata"></video>';
+        if (mu[0]) thumb = '<img class="sq" src="' + esc(mu[0]) + '" alt="">';
+        else if (window.dwbYtThumb && window.dwbYtThumb(p.media_video_url)) thumb = '<img class="sq" src="' + esc(window.dwbYtThumb(p.media_video_url)) + '" alt="">';
+        else if (p.media_layout === 'video' && p.media_video_url) thumb = '<video class="sq" src="' + esc(p.media_video_url) + '#t=0.5" muted playsinline preload="metadata"></video>';
         else if (mu[0]) thumb = '<img class="sq" src="' + esc(mu[0]) + '" alt="">';
         return '<div class="dsk-comm-row" onclick="openPostDetail(\'' + esc(p.id) + '\')">' + thumb +
           '<div class="dsk-comm-txt"><div class="dsk-comm-name">' + esc(p.title) + '</div>' +

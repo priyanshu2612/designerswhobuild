@@ -44,8 +44,8 @@
       category: p.category || 'Build',
       postCats: Array.isArray(p.post_categories) ? p.post_categories : [],
       tags: Array.isArray(p.helpful_tags) ? p.helpful_tags : [],
-      video: p.media_video_url || null,
-      image: mediaImg || p.thumbnail_url || null,
+      video: (p.media_video_url && !(window.dwbYtId && window.dwbYtId(p.media_video_url))) ? p.media_video_url : null,   // YouTube links aren't playable <video> sources
+      image: mediaImg || p.thumbnail_url || (window.dwbYtThumb && window.dwbYtThumb(p.media_video_url)) || null,
       hasMedia, age,
       rx: rx.length, cm: cm.length,
       created: p.created_at,
