@@ -269,13 +269,16 @@
   // ── YouTube links can't play in a <video> tag: detect them so they can be embedded instead ──
   window.dwbYtId = function (url) {
     const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
-    return m ? m[1] : null;
+    if (m) return m[1];
+    const d = String(url || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([A-Za-z0-9_-]{10,})/);   // Google Drive share links
+    return d ? 'drive:' + d[1] : null;
   };
   window.dwbYtShort = function (url) { return /youtube\.com\/shorts\//.test(String(url || '')); };
-  window.dwbYtThumb = function (url) { const id = window.dwbYtId(url); return id ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : null; };
+  window.dwbYtThumb = function (url) { const id = window.dwbYtId(url); if (!id) return null; if (id.indexOf('drive:') === 0) return 'https://drive.google.com/thumbnail?id=' + id.slice(6) + '&sz=w800'; return 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg'; };
   window.dwbYtEmbed = function (url, style) {
     const id = window.dwbYtId(url); if (!id) return '';
-    return '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1" title="Video" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="' + (style || 'position:absolute;inset:0;width:100%;height:100%;border:0;') + '"></iframe>';
+    const src = id.indexOf('drive:') === 0 ? 'https://drive.google.com/file/d/' + id.slice(6) + '/preview' : 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1';
+    return '<iframe src="' + src + '" title="Video" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="' + (style || 'position:absolute;inset:0;width:100%;height:100%;border:0;') + '"></iframe>';
   };
 
   // ── Full post card renderer (for Supabase-loaded feed) ──
@@ -6607,7 +6610,7 @@
     initAuth();
   });
 </script>
-<script src="home-live.js?v=76"></script>
+<script src="home-live.js?v=77"></script>
 <script src="track.js?v=3"></script>
 <script src="desktop.js?v=11"></script>
 </body>
