@@ -1,0 +1,353 @@
+/* Desktop layout (>=1024px): top tabs, 2-column home (feed 2fr | trending + community 1fr). Loaded with media="(min-width:1024px)". */
+body.dsk { background:#fff; }
+body.dsk .bottom-nav { display:none !important; }
+body.dsk .tab-view { padding-bottom:64px; }
+
+/* ── Left sidebar (replaces the top bar) ── */
+body.dsk { padding-left:200px; }
+body.dsk .sticky-nav, body.dsk[data-tab="profile"] .sticky-nav { position:fixed !important; left:0; top:0; bottom:0; width:200px; padding:28px 12px 18px; background:#fff !important; border:0; border-right:1px solid #EDF0F5; border-radius:0; z-index:200; display:flex; box-sizing:border-box; }
+body.dsk .header-nav-divider { display:none; }
+body.dsk .header-top-row { flex-direction:column; align-items:stretch; gap:6px; width:100%; max-width:none; margin:0; padding:0; background:none !important; box-shadow:none; border-radius:0; backdrop-filter:none; }
+body.dsk #navHamburger { display:none; }
+body.dsk .header-top-row .site-name { order:1; flex:none !important; text-align:left !important; font-size:15px !important; font-weight:700 !important; padding:2px 10px 18px; word-break:break-word; line-height:1.25; }
+body.dsk #navBackBtn { order:0; align-self:flex-start; margin:0 0 10px 6px; }
+.dsk-tabs { order:2; display:flex; flex-direction:column; gap:4px; flex:none; }
+.dsk-tab { display:flex; align-items:center; gap:12px; width:100%; font:500 15px/1 'Outfit',sans-serif; color:#454C5F; background:none; border:0; padding:12px; border-radius:12px; cursor:pointer; transition:background .15s,color .15s; text-align:left; }
+.dsk-tab:hover { background:#F1F4FA; color:#10192D; }
+.dsk-tab.active { background:#EEF3FD; color:#3169ED; font-weight:600; }
+.dsk-share { order:3; margin-top:14px; font:600 14px/1 'Outfit',sans-serif; color:#fff; background:#3169ED; border:0; border-radius:12px; padding:14px 14px; cursor:pointer; }
+.dsk-share:hover { background:#2559d4; }
+.dsk-menu { order:10; margin-top:auto; }
+body.dsk #notifBellBtn { order:11; align-self:flex-start; margin-left:8px; }
+body.dsk #headerProfileBtn { order:12; align-self:flex-start; margin:4px 0 0 8px; }
+
+/* ── Pages other than home: a readable centred column ── */
+body.dsk .tab-view:not(#view-home):not(#view-vision):not(#view-joinus) { max-width:760px; margin:0 auto; }
+
+/* ── Home: 2 columns ── */
+body.dsk #view-home { max-width:1120px; margin:0 auto; padding:0 40px 64px; }
+.dsk-grid { display:grid; grid-template-columns:minmax(0,560px) minmax(0,340px); gap:40px; justify-content:center; align-items:start; }
+.dsk-main { min-width:0; }
+.dsk-side { min-width:0; padding-bottom:24px; }
+
+/* compact hero */
+body.dsk .header-card { margin-top:0; height:300px; border-radius:24px; }
+body.dsk .hero-bg-img, body.dsk .header-card:has(.hero-ctasection.hidden) .hero-bg-img { height:100%; margin-top:0; object-fit:cover; }
+body.dsk .hero-content { padding:44px 24px 0; }
+body.dsk .hero-title, body.dsk .hero-title em { font-size:36px; }
+body.dsk .hero-sub { font-size:16px; margin-bottom:20px; }
+
+/* section paddings: columns already carry the gutters */
+body.dsk .dsk-main .section, body.dsk .dsk-side .section,
+body.dsk .dsk-main .helpful-cards, body.dsk .dsk-main .nebuild-heading { padding-left:0; padding-right:0; }
+body.dsk .dsk-main .spotlight-header, body.dsk .dsk-side .spotlight-header { padding-left:0; padding-right:0; }
+body.dsk .dsk-main .community-tab-row, body.dsk .dsk-main .helpful-tab-row { padding-left:0; }
+body.dsk .dsk-main .botd-scroll, body.dsk .dsk-main .vibe-scroll, body.dsk .dsk-main .hmiss-scroll { padding-left:0; padding-right:0; }
+
+/* founding contributors is replaced by the Community column */
+body.dsk #view-home .contributors-section, body.dsk #view-home .contributors-scroll { display:none; }
+
+/* ── Trending column: single list, 5 cards ── */
+body.dsk .dsk-side .trending-scroll { overflow:visible; padding:0; }
+body.dsk .dsk-side .trending-grid { display:flex; flex-direction:column; width:auto; gap:14px; }
+body.dsk .dsk-side .trending-grid .project-card { width:100%; }
+body.dsk .dsk-side .trending-grid .project-card:nth-child(n+5) { display:none; }
+.dsk-viewall { display:block; width:100%; margin:16px 0 0; padding:12px; font:600 14px/1 'Outfit',sans-serif; color:#3169ED; background:#EEF3FD; border:0; border-radius:12px; cursor:pointer; }
+.dsk-viewall:hover { background:#E1EAFB; }
+
+/* ── Community list ── */
+.dsk-comm { }
+.dsk-comm-list { display:flex; flex-direction:column; gap:4px; }
+.dsk-comm-row { display:flex; align-items:center; gap:12px; padding:10px; border-radius:14px; cursor:pointer; transition:background .15s; }
+.dsk-comm-row:hover { background:#F5F7FB; }
+.dsk-comm-row img { width:44px; height:44px; border-radius:50%; object-fit:cover; flex:none; background:#EDF1F2; }
+.dsk-comm-txt { min-width:0; flex:1; }
+.dsk-comm-name { font:600 15px/1.25 'Outfit',sans-serif; color:#10192D; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dsk-comm-sub { font:400 13px/1.3 'Outfit',sans-serif; color:#8A91A3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.dsk-comm-n { font:600 12px/1 'Outfit',sans-serif; color:#3169ED; background:#EEF3FD; border-radius:999px; padding:6px 10px; flex:none; }
+
+/* side column: room for the rank badges that hang off the card edge; left-aligned headings */
+.dsk-side { padding-left:16px; margin-left:-16px; }
+body.dsk .dsk-side .spotlight-header { align-items:flex-start; text-align:left; }
+
+/* Must-checkout carousel: fixed-size cards, left aligned */
+body.dsk .botd-scroll { padding:16px 0 0; scroll-padding-inline:0; scroll-snap-type:x proximity; gap:14px; }
+body.dsk .botd-card, body.dsk .botd-card.botd-hero { width:300px; flex:none; scroll-snap-align:start; transform:none; }
+body.dsk .dsk-side .spotlight-header { display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; gap:8px; padding-bottom:14px; }
+body.dsk .dsk-side .spotlight-emoji { font-size:22px; margin:0; }
+body.dsk .dsk-side .spotlight-glow-wrap { margin:0; }
+body.dsk .dsk-side .spotlight-title { font-size:24px; }
+body.dsk .dsk-side .spotlight-sub { margin:0 0 0 auto; }
+
+/* panels (X-style cards) */
+.dsk-panel { border:1px solid #E3E8F1; border-radius:20px; padding:16px 16px 16px; margin-bottom:16px; background:#fff; }
+body.dsk .dsk-side .spotlight-header { padding-top:0 !important; padding-bottom:10px; }
+body.dsk .dsk-side .spotlight-emoji { font-size:18px; }
+body.dsk .dsk-side .spotlight-title { font-size:19px; }
+body.dsk .dsk-side .view-all-link { font-size:10px !important; }
+body.dsk .dsk-side .trending-grid { gap:0; }
+body.dsk .dsk-side .project-card { zoom:.9; border:0; border-radius:0; padding:12px 0 12px 12px; border-bottom:1px solid #EDF1F2; box-shadow:none; }
+body.dsk .dsk-side .trending-grid .project-card:nth-child(4) { border-bottom:0; }
+body.dsk .dsk-side .card-app-name { font-size:14px; }
+.dsk-viewall { margin-top:10px; padding:10px; font-size:13px; }
+.dsk-comm-row { padding:8px 4px; gap:10px; }
+.dsk-comm-row img { width:38px; height:38px; }
+.dsk-comm-name { font-size:14px; }
+.dsk-comm-sub { font-size:12px; }
+.dsk-comm-n { font-size:11px; padding:5px 9px; }
+.dsk-side { padding-left:16px; margin-left:-16px; }
+body.dsk .dsk-side .spotlight-glow-wrap::before { display:none; }
+body.dsk .dsk-side .spotlight-glow-wrap { padding:2px 0; clip-path:none; }
+
+/* tighter icon-to-title gap in the side headings */
+body.dsk .dsk-side .spotlight-header { gap:0; }
+body.dsk .dsk-side .spotlight-emoji { margin-right:6px; }
+
+/* vibe cards: bigger, 3rd one peeks out */
+body.dsk .dsk-main .vibe-card { width:240px; }
+body.dsk .dsk-main .vibe-title { font-size:26px; }
+
+/* All builds from the community: bordered rectangle cards with breathing room */
+body.dsk #homeLiveFeed .post-card, body.dsk .nebuild-section .post-card { border:1px solid #E3E8F1; border-radius:20px; margin:0 0 24px; padding:8px 8px 4px; overflow:hidden; background:#fff; }
+body.dsk #homeLiveFeed .post-media-single { max-height:380px; overflow:hidden; border-radius:14px; }
+body.dsk #homeLiveFeed .post-media-single img, body.dsk #homeLiveFeed .post-media-single video { width:100%; height:380px; object-fit:cover; display:block; }
+
+/* Community page: wider, 2-column member grid */
+body.dsk .tab-view#view-contributors { max-width:1120px !important; padding-left:40px; padding-right:40px; }
+body.dsk #view-contributors .contrib-page-cards { display:grid; grid-template-columns:1fr 1fr; gap:20px; padding-left:0; padding-right:0; align-items:stretch; }
+body.dsk #view-contributors .contrib-page-cards > * { margin:0; min-width:0; }
+body.dsk #view-contributors .contrib-page-cards .contributor-card { width:auto; }
+body.dsk #view-contributors .inner-page-header, body.dsk #view-contributors .contrib-subtabs { padding-left:0; }
+body.dsk #view-contributors .contrib-page-cards > * { grid-column:auto !important; width:auto !important; }
+
+/* Trending + Feed pages: narrower centred column */
+body.dsk .tab-view#view-trending, body.dsk .tab-view#view-feed { max-width:560px !important; }
+
+/* Feed tab: posts as bordered cards; media with rounded corners (also on the homepage feed) */
+body.dsk #feedPosts { padding:0 0 8px; }
+body.dsk #feedPosts .post-card { border:1px solid #E3E8F1; border-radius:20px; margin:0 0 24px; padding:8px 8px 4px; overflow:hidden; background:#fff; }
+body.dsk .post-card [class*="post-media"] { border-radius:14px; overflow:hidden; }
+body.dsk .post-card [class*="post-media"] img, body.dsk .post-card [class*="post-media"] video { border-radius:14px; }
+
+/* Hamburger menu: narrow side sheet instead of a full-page takeover */
+body.dsk .nav-menu-overlay { right:auto; width:340px; border-radius:0 24px 24px 0; transform:translateX(-102%); transition:transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s; }
+body.dsk .nav-menu-overlay.open { transform:translateX(0); box-shadow:0 0 0 100vmax rgba(16,25,45,.35); }
+body.dsk .nav-menu-item { font-size:17px; }
+
+/* more breathing room under the top nav */
+body.dsk .tab-view { padding-top:28px; }
+body.dsk .tab-view#view-vision, body.dsk .tab-view#view-joinus { padding-top:0; }
+body.dsk #view-home, body.dsk #view-contributors { padding-top:32px !important; }
+
+/* ── Desktop: bottom sheets become centred pop-up dialogs ── */
+body.dsk #authModal, body.dsk #claimSheet, body.dsk #profileSetupModal, body.dsk #editProfileModal,
+body.dsk #postCreateModal, body.dsk #notifSheet, body.dsk #toolsSheet { align-items:center !important; justify-content:center; padding:24px; backdrop-filter:blur(3px); }
+body.dsk .auth-sheet, body.dsk .setup-sheet, body.dsk .post-create-sheet, body.dsk .notif-sheet-inner,
+body.dsk .tools-sheet-inner, body.dsk #claimSheet .cs-card {
+  border-radius:24px !important; max-width:460px; width:100%; max-height:88vh; overflow-y:auto;
+  padding-bottom:28px; box-shadow:0 30px 80px rgba(16,25,45,.35);
+  animation:dskPop .22s cubic-bezier(.22,1,.36,1);
+}
+body.dsk .post-create-sheet, body.dsk .setup-sheet { max-width:520px; }
+body.dsk .notif-sheet-inner { padding-bottom:0; }
+@keyframes dskPop { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
+body.dsk #claimSheet .cs-grab { display:none; }
+
+/* comments + feedback (absolute bottom sheets) */
+body.dsk .comments-sheet, body.dsk .feedback-sheet {
+  left:50%; right:auto; bottom:auto; top:50%; width:520px; max-width:calc(100% - 48px);
+  border-radius:24px; max-height:84vh; box-shadow:0 30px 80px rgba(16,25,45,.35);
+  opacity:0; pointer-events:none; transform:translate(-50%,-46%) scale(.97);
+  transition:transform .25s cubic-bezier(.22,1,.36,1), opacity .2s;
+}
+body.dsk #commentsSheet.open .comments-sheet, body.dsk #feedbackSheet.open .feedback-sheet { opacity:1; pointer-events:auto; transform:translate(-50%,-50%); }
+body.dsk .comments-handle, body.dsk .feedback-handle { display:none; }
+
+/* first-visit / honest-note sheet */
+body.dsk #disclaimerSheet .dsc-sheet { bottom:auto; top:50%; max-width:520px; border-radius:24px; padding:26px 26px 24px; transform:translate(-50%,-46%) scale(.97); opacity:0; transition:transform .25s cubic-bezier(.22,1,.36,1), opacity .2s; box-shadow:0 30px 80px rgba(16,25,45,.35); }
+body.dsk #disclaimerSheet.open .dsc-sheet { transform:translate(-50%,-50%); opacity:1; }
+body.dsk #disclaimerSheet .dsc-grab { display:none; }
+
+/* wherever a post appears: bordered rectangle card */
+body.dsk .post-card { border:1px solid #E3E8F1; border-radius:20px; margin:0 0 24px; padding:8px 8px 4px; overflow:hidden; background:#fff; }
+/* Feed title flush-left with the posts */
+body.dsk #view-feed .inner-page-header { padding-left:0; padding-right:0; }
+body.dsk #feedPosts { padding-left:0; padding-right:0; }
+/* Profile: narrower column */
+body.dsk .tab-view#view-profile { max-width:560px !important; }
+/* Community: narrower content */
+body.dsk .tab-view#view-contributors { max-width:780px !important; }
+
+/* Dear designers: shorter banner, one row of smaller cards (3.5 visible) */
+body.dsk .dsk-main .dear { margin-top:48px; border-radius:24px; }
+body.dsk .dear-in { padding-top:calc(70*var(--u)); padding-bottom:calc(26*var(--u)); }
+body.dsk .dear-big { margin-bottom:calc(28*var(--u)); }
+body.dsk .dear-grid { display:flex; gap:calc(16*var(--u)); overflow-x:auto; scrollbar-width:none; margin-right:calc(-26*var(--u)); padding-right:calc(26*var(--u)); scroll-snap-type:x proximity; }
+body.dsk .dear-grid::-webkit-scrollbar { display:none; }
+body.dsk .dear-card { --s:.56; flex:none; width:calc(190*var(--u)); aspect-ratio:auto; height:calc(128*var(--u)); scroll-snap-align:start; }
+body.dsk .dear-card.dc-vis .dc-t, body.dsk .dc-t { font-size:calc(38*var(--k)); }
+body.dsk .dear-join { margin-top:calc(30*var(--u)); height:calc(64*var(--u)); }
+body.dsk .dear-proof { margin-top:calc(24*var(--u)); }
+
+/* Dear designers HTML banner is desktop-only; phones keep the original image */
+body.dsk .banner-img { display:none !important; }
+body.dsk .dear { display:block; }
+
+/* Log in / profile label next to the account icon */
+body.dsk #headerProfileBtn { width:auto; height:auto; border-radius:12px; padding:8px 12px; display:flex; align-items:center; gap:12px; align-self:stretch; margin:4px 0 0 0; background:none; }
+body.dsk #headerProfileBtn:hover { background:#F1F4FA; }
+body.dsk #headerProfileBtn::after { font:500 15px/1 'Outfit',sans-serif; color:#454C5F; }
+body.dsk #headerProfileBtn[title="Sign in"]::after { content:"Log in"; }
+body.dsk #headerProfileBtn[title="My profile"]::after { content:"Profile"; }
+body.dsk #notifBellBtn { margin-left:12px; }
+
+/* Log in: plain icon + text row, not a button */
+body.dsk #headerProfileBtn { background:none !important; border:0 !important; box-shadow:none !important; outline:0; padding:12px !important; border-radius:0; gap:12px; cursor:pointer; }
+body.dsk #headerProfileBtn:hover { background:none !important; }
+body.dsk #headerProfileBtn:hover::after { color:#10192D; }
+body.dsk #headerProfileBtn::after { font-weight:500; }
+
+/* Dear designers (desktop): calmer text sizes, larger cards, no CTA / hills / waves */
+body.dsk .dear-hill, body.dsk .dear-wave { display:none !important; }
+body.dsk .dear-in { padding:28px 24px 26px; }
+body.dsk .dear-top { font-size:16px; font-weight:600; line-height:1.45; padding-left:0; }
+body.dsk .dear-top em { font-size:17px; margin-left:2px; }
+body.dsk .dear-big { font-size:24px; margin:4px 0 20px; padding:0; white-space:normal; letter-spacing:0; }
+body.dsk .dear-grid { margin-right:-24px; padding-right:24px; gap:12px; }
+body.dsk .dear-card { --s:.7; width:200px; height:132px; border-radius:16px; }
+body.dsk .dear-proof { justify-content:flex-start; margin-top:20px; gap:12px; }
+body.dsk .dp-av img { width:30px; height:30px; margin-left:-6px; } body.dsk .dp-t { font-size:13px; }
+body.dsk #headerProfileBtn { justify-content:flex-start !important; width:100% !important; margin-left:0 !important; box-sizing:border-box; }
+
+/* Dear designers heading: same size as "All builds from the community" (20px); tagline sits to the right */
+body.dsk .dear-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; }
+body.dsk .dear-top { font-size:20px; font-weight:700; line-height:1.3; flex:none; }
+body.dsk .dear-top em { font-size:20px; }
+body.dsk .dear-big { font-size:20px; margin:0; text-align:right; flex:1; line-height:1.3; white-space:normal; }
+body.dsk .dear-big { text-wrap:balance; }
+
+/* Dear designers: meadow-and-sky photo background */
+body.dsk .dear { background:#3BA6FF url(banner-sky.webp) center bottom / cover no-repeat; }
+body.dsk .dear-pale { color:#fff; opacity:.85; }
+body.dsk .dp-t { color:#fff; text-shadow:0 1px 6px rgba(10,60,140,.45); }
+
+/* Progressive blur over the banner photo: starts 30% up from the bottom, 0px -> 1px at the very bottom */
+body.dsk .dear-blur { position:absolute; inset:0; z-index:1; pointer-events:none; }
+body.dsk .dear-blur i { position:absolute; inset:0; }
+body.dsk .dear-blur i:nth-child(1) { backdrop-filter:blur(0.15px); -webkit-backdrop-filter:blur(0.15px); -webkit-mask-image:linear-gradient(to bottom,transparent 70%,#000 77.5%,#000 85%,transparent 92.5%); mask-image:linear-gradient(to bottom,transparent 70%,#000 77.5%,#000 85%,transparent 92.5%); }
+body.dsk .dear-blur i:nth-child(2) { backdrop-filter:blur(0.3px); -webkit-backdrop-filter:blur(0.3px); -webkit-mask-image:linear-gradient(to bottom,transparent 77.5%,#000 85%,#000 92.5%,transparent 100%); mask-image:linear-gradient(to bottom,transparent 77.5%,#000 85%,#000 92.5%,transparent 100%); }
+body.dsk .dear-blur i:nth-child(3) { backdrop-filter:blur(0.55px); -webkit-backdrop-filter:blur(0.55px); -webkit-mask-image:linear-gradient(to bottom,transparent 85%,#000 92.5%,#000 100%); mask-image:linear-gradient(to bottom,transparent 85%,#000 92.5%,#000 100%); }
+body.dsk .dear-blur i:nth-child(4) { backdrop-filter:blur(1px); -webkit-backdrop-filter:blur(1px); -webkit-mask-image:linear-gradient(to bottom,transparent 92.5%,#000 100%); mask-image:linear-gradient(to bottom,transparent 92.5%,#000 100%); }
+
+body.dsk .dear-big { color:#fff; text-shadow:0 1px 8px rgba(10,60,140,.35); }
+
+/* Banner cards: one family of blue, all framed like "Define the new era" */
+body.dsk .dear-card { border:2px solid rgba(255,255,255,.9); box-sizing:border-box; }
+body.dsk .dc-vis { background:linear-gradient(150deg,#1566D6,#2D8FF2); }
+body.dsk .dc-beyond { background:linear-gradient(160deg,#2B8AEE,#4DAEFF); }
+body.dsk .dc-noticed { background:linear-gradient(160deg,#2E92F0,#56B7FF); }
+body.dsk .dc-band.b2 { background:rgba(12,64,170,.45); color:#DCEBFF; }
+body.dsk .dc-pill { background:rgba(255,255,255,.26); }
+
+/* cards scroll edge to edge inside the banner (padding only at rest) */
+body.dsk .dear-grid { margin-left:-24px; margin-right:-24px; padding-left:24px; padding-right:24px; scroll-padding-left:24px; }
+
+/* Dear designers: heading + subtext on the left, builders proof on the right */
+body.dsk .dear-head { align-items:center; gap:12px; margin-bottom:18px; }
+body.dsk .dear-copy { flex:1; min-width:0; }
+body.dsk .dear-top { font-size:20px; font-weight:700; line-height:1.25; }
+body.dsk .dear-top em { font-size:20px; }
+body.dsk .dear-big { font-family:'Outfit',sans-serif; font-style:normal; font-weight:500; font-size:14px; line-height:1.3; text-align:left; margin:6px 0 0; color:#fff; flex:none; text-wrap:wrap; }
+body.dsk .dear-head .dear-proof { margin:0; flex:none; justify-content:flex-end; }
+
+/* small Join now CTA under the cards */
+body.dsk .dear-join { display:inline-block; width:auto; height:auto; margin:14px 0 0; padding:10px 24px; border-radius:10px; font:600 14px 'Outfit',sans-serif; background:#fff; color:#10192D; box-shadow:0 2px 10px rgba(10,60,140,.25); }
+body.dsk .dear-join:hover { background:#F2F7FF; }
+
+/* heading: one clean sentence; subtext fainter; Join now centred */
+body.dsk .dear-top { font-size:20px; font-weight:700; line-height:1.3; color:#fff; }
+body.dsk .dear-top em { font-family:'Playfair Display',serif; font-style:italic; font-weight:800; font-size:21px; }
+body.dsk .dear-big { color:rgba(255,255,255,.7); font-weight:400; }
+body.dsk .dear-join { display:block; margin:16px auto 0; }
+
+/* Trending cards (homepage): profile details match the project subtext size */
+body.dsk .dsk-side .card-author, body.dsk .dsk-side .card-author-role { font-size:14px; }
+
+/* ── Dear designers: same look as the top hero (sky background, white Outfit + blue Playfair italics, centred) ── */
+body.dsk .dear { background:#9CCBF1 url("https://ik.imagekit.io/424h6me27c/qwqwxcsxa%20(1).png") center / cover no-repeat; }
+body.dsk .dear-blur { display:none; }
+body.dsk .dear-in { padding:30px 24px 28px; }
+body.dsk .dear-head { flex-direction:column; align-items:center; text-align:center; gap:10px; margin-bottom:20px; }
+body.dsk .dear-copy { flex:none; text-align:center; }
+body.dsk .dear-top { font-size:28px; font-weight:700; line-height:1.25; letter-spacing:-.4px; color:#fff; text-align:center; }
+body.dsk .dear-top em { font-family:'Playfair Display',serif; font-style:italic; font-weight:800; font-size:30px; display:inline-block; background:linear-gradient(to right,#3186E1,#316EEB); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; color:transparent; }
+body.dsk .dear-big { font-size:15px; font-weight:400; color:rgba(255,255,255,.92); text-align:center; margin:8px 0 0; text-shadow:none; }
+body.dsk .dear-head .dear-proof { justify-content:center; margin:2px 0 0; }
+body.dsk .dp-t { color:#fff; text-shadow:none; font-size:13px; text-align:left; }
+body.dsk .dear-join { background:#3169ED; color:#fff; box-shadow:none; border-radius:8px; padding:11px 30px; font-weight:500; }
+body.dsk .dear-join:hover { background:#2559d4; }
+body.dsk .dear { background-position:center bottom; }
+body.dsk .dear-top { text-wrap:balance; }
+
+/* Dear designers: left-aligned content, builders proof on the right, white pill Join now with blue text */
+body.dsk .dear-head { flex-direction:row; align-items:center; justify-content:space-between; text-align:left; gap:16px; }
+body.dsk .dear-copy { flex:1; min-width:0; text-align:left; }
+body.dsk .dear-top { text-align:left; text-wrap:balance; }
+body.dsk .dear-big { text-align:left; }
+body.dsk .dear-head .dear-proof { flex:none; justify-content:flex-end; margin:0; }
+body.dsk .dear-join { display:inline-block; margin:16px 0 0; background:#fff; color:#3169ED; border-radius:999px; padding:11px 32px; font-weight:600; box-shadow:0 2px 10px rgba(10,60,140,.18); }
+body.dsk .dear-join:hover { background:#F2F7FF; }
+
+/* Dear designers: one-liner heading + one-liner subtext; Join now + builders proof on one row */
+body.dsk .dear-head { margin-bottom:18px; }
+body.dsk .dear-top { font-size:26px; text-wrap:nowrap; white-space:nowrap; }
+body.dsk .dear-top em { font-size:28px; }
+body.dsk .dear-big { font-size:15px; white-space:nowrap; text-wrap:nowrap; }
+body.dsk .dear-cta { display:flex; align-items:center; gap:16px; margin-top:16px; }
+body.dsk .dear-cta .dear-join { margin:0; border-radius:8px; }
+body.dsk .dear-cta .dear-proof { margin:0; flex:none; }
+body.dsk .dp-t { white-space:nowrap; }
+
+/* "All builds from the community" heading flush-left with the centre column */
+body.dsk .dsk-main .nebuild-heading { padding-left:0 !important; padding-right:0 !important; }
+
+/* heading 20px like "All builds from the community"; italic accent a touch smaller; subtext gets a subtle shadow */
+body.dsk .dear-top { font-size:20px; }
+body.dsk .dear-top em { font-size:18px; }
+body.dsk .dear-big { color:rgba(255,255,255,.88); text-shadow:0 1px 6px rgba(20,60,130,.45), 0 0 1px rgba(20,60,130,.35); }
+body.dsk .dear-big { color:#fff; text-shadow:0 1px 4px rgba(20,60,130,.55), 0 0 10px rgba(20,60,130,.25); font-weight:500; }
+
+/* show the sky/clouds part of the hero image only (no chair or grass) */
+body.dsk .dear { background-position:center 25%; }
+
+/* no text shadow; a 5% black overlay sits just above the background image instead */
+body.dsk .dear { background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.05)), #9CCBF1 url("https://ik.imagekit.io/424h6me27c/qwqwxcsxa%20(1).png") center 25% / cover no-repeat; }
+body.dsk .dear-big, body.dsk .dear-top, body.dsk .dp-t { text-shadow:none; }
+
+/* Dear designers: chair-free hero image (clouds + grassland), centred content, smaller cards */
+body.dsk .dear { background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.05)), #9CCBF1 url(banner-hero.webp) center 96% / cover no-repeat; }
+body.dsk .dear-in { padding:28px 24px 64px; text-align:center; }
+body.dsk .dear-head { justify-content:center; text-align:center; }
+body.dsk .dear-copy, body.dsk .dear-top, body.dsk .dear-big { text-align:center; }
+body.dsk .dear-card { width:172px; height:114px; --s:.6; }
+body.dsk .dear-cta { justify-content:center; }
+
+/* Join now centred with a blue border; builders proof stacked just below it */
+body.dsk .dear-cta { flex-direction:column; align-items:center; justify-content:center; gap:10px; margin-top:16px; }
+body.dsk .dear-cta .dear-join { border:1.5px solid #3169ED; box-shadow:none; }
+body.dsk .dear-cta .dear-proof { justify-content:center; }
+body.dsk .dear-in { padding-bottom:40px; }
+
+/* Post media: always show the whole image/video (no cropping), letterboxed inside its rounded container */
+body.dsk #homeLiveFeed .post-media-single { max-height:none !important; }
+body.dsk #homeLiveFeed .post-media-single img, body.dsk #homeLiveFeed .post-media-single video { height:auto !important; }
+body.dsk .post-card [class*="post-media"] img, body.dsk .post-card [class*="post-media"] video { object-fit:contain !important; }
+body.dsk .post-card [class*="post-media"] { background:#EEF1F6; }
+body.dsk .post-card [class*="post-media-video"], body.dsk .post-card .post-media-video { background:#0E1523; }
+
+/* Latest posts / Just joined rows */
+.dsk-latest, .dsk-joined { }
+.dsk-comm-row img.sq { border-radius:10px; }
+.dsk-latest .dsk-comm-name { font-size:14px; }
+
+.dsk-comm-row .sq { width:44px; height:44px; border-radius:10px; object-fit:cover; flex:none; background:#EDF1F2; display:block; }

@@ -683,6 +683,14 @@
     }
     more.querySelector('button').addEventListener('click', renderMore);
     renderMore();
+    // endless feed: keep loading the next batch as the viewer nears the end of the list
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => {
+        if (shown < list.length && es.some(e => e.isIntersecting)) renderMore();
+        if (shown >= list.length) io.disconnect();
+      }, { rootMargin: '900px 0px' });
+      io.observe(more);
+    }
   }
 
   // ── Tag pills: one scrollable row; wrap to a 2nd row only if 2+ pills are cut off ──
@@ -768,7 +776,7 @@
 
   // ── Desktop heads-up banner (this site is designed phone-first) ──
   function desktopBanner() {
-    const isDesktop = window.matchMedia('(min-width: 820px)').matches && !window.matchMedia('(pointer: coarse)').matches;
+    const isDesktop = window.matchMedia('(min-width: 820px) and (max-width: 1023px)').matches && !window.matchMedia('(pointer: coarse)').matches;
     let dismissed = false; try { dismissed = sessionStorage.getItem('dwb_desktop_banner') === '1'; } catch (e) {}
     if (!isDesktop || dismissed) return;
     const bar = document.createElement('div');
@@ -925,7 +933,7 @@
   function _kickVideos() {
     const vh = window.innerHeight || 800;
     document.querySelectorAll('video.hmiss-video, video.post-video').forEach(v => {
-      if (!v.paused) return;
+      if (!v.paused || v._userPaused) return;   // already playing, or the viewer paused it on purpose
       const card = v.closest('.botd-card');
       if (card && !card.classList.contains('botd-hero')) return;
       const r = v.getBoundingClientRect();

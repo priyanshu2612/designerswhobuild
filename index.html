@@ -741,6 +741,45 @@
   .trending-scroll::-webkit-scrollbar { display: none; }
   /* more breathing room between the Trending cards and the wave banner below */
   .banner-img { margin-top: 64px !important; }
+  /* "Dear designers" section — HTML rebuild of the old banner image. 1u = 1/750 of the section width */
+  .dear { display:none; --u:calc(100cqw / 750); container-type:inline-size; position:relative; margin:64px 0 0; overflow:hidden; font-family:'Outfit',sans-serif;
+    background:linear-gradient(180deg,#A3CDE3 0%,#AED3E8 45%,#CBE2F0 78%,#D9E9F3 100%); }
+  .dear-in { position:relative; z-index:2; padding:calc(78*var(--u)) calc(26*var(--u)) calc(34*var(--u)); }
+  .dear-wave { position:absolute; left:0; width:100%; height:calc(14*var(--u)); z-index:3; display:block; }
+  .dear-wave.top { top:-1px; } .dear-wave.bot { bottom:-1px; transform:scaleY(-1); }
+  .dear-hill { position:absolute; left:0; bottom:0; width:100%; height:calc(150*var(--u)); z-index:1; }
+  .dear-top { font-size:calc(31*var(--u)); font-weight:600; line-height:1.5; color:#fff; padding-left:calc(6*var(--u)); }
+  .dear-pale { color:rgba(255,255,255,.55); }
+  .dear-top em { font-family:'Playfair Display',serif; font-weight:700; font-style:italic; font-size:calc(34*var(--u)); margin-left:calc(4*var(--u)); }
+  .dear-big { font-family:'Playfair Display',serif; font-style:italic; font-weight:800; font-size:calc(66*var(--u)); line-height:1.05; color:#3A7BE0; margin:calc(4*var(--u)) 0 calc(40*var(--u)); letter-spacing:-.5px; white-space:nowrap; }
+  .dear-grid { display:grid; grid-template-columns:1fr 1fr; gap:calc(32*var(--u)) calc(32*var(--u)); }
+  .dear-card { --k:calc(var(--u) * var(--s,1)); position:relative; aspect-ratio:334/176; border-radius:calc(22*var(--k)); overflow:hidden; }
+  .dc-t { font-weight:800; font-size:calc(38*var(--k)); line-height:1.08; letter-spacing:-.5px; }
+  .dc-vis { background:linear-gradient(150deg,#1D9CF5,#46C6FF); }
+  .dc-dash { position:absolute; inset:calc(9*var(--k)); border:calc(2*var(--k)) dashed rgba(255,255,255,.55); border-radius:calc(16*var(--k)); }
+  .dc-vis .dc-t { position:absolute; left:calc(30*var(--k)); top:calc(26*var(--k)); color:#fff; -webkit-text-stroke:calc(9*var(--k)) #0B0B12; paint-order:stroke fill; }
+  .dc-emo { position:absolute; right:calc(-4*var(--k)); bottom:calc(-4*var(--k)); font-size:calc(72*var(--k)); line-height:1; display:flex; align-items:flex-end; }
+  .dc-emo span { font-size:calc(80*var(--k)); margin:0 calc(-10*var(--k)) calc(14*var(--k)); } .dc-emo i { font-style:normal; font-size:calc(84*var(--k)); margin-bottom:calc(14*var(--k)); }
+  .dc-beyond { background:linear-gradient(170deg,#1F3BF0,#3560FF); display:flex; align-items:center; justify-content:center; text-align:center; }
+  .dc-beyond .dc-t { color:#fff; font-size:calc(40*var(--k)); position:relative; z-index:2; }
+  .dc-pill { position:absolute; background:rgba(255,255,255,.22); color:#fff; font-weight:600; font-size:calc(23*var(--k)); padding:calc(8*var(--k)) calc(18*var(--k)); border-radius:999px; white-space:nowrap; }
+  .dc-pill.p1 { left:calc(-26*var(--k)); top:calc(2*var(--k)); transform:rotate(-14deg); } .dc-pill.p2 { right:calc(-10*var(--k)); top:calc(-2*var(--k)); transform:rotate(6deg); }
+  .dc-pill.p3 { left:calc(6*var(--k)); bottom:calc(8*var(--k)); transform:rotate(12deg); } .dc-pill.p4 { right:calc(-20*var(--k)); bottom:calc(12*var(--k)); transform:rotate(-14deg); }
+  .dc-noticed { background:linear-gradient(160deg,#1C47F0,#1A74FF); }
+  .dc-n { position:absolute; top:calc(32*var(--k)); left:0; right:0; text-align:center; color:#fff; font-weight:600; font-size:calc(26*var(--k)); }
+  .dc-band { position:absolute; left:-12%; width:128%; white-space:nowrap; font-weight:600; font-size:calc(28*var(--k)); padding:calc(14*var(--k)) calc(26*var(--k)); }
+  .dc-band.b1 { background:#0B0B12; color:#fff; top:calc(76*var(--k)); transform:rotate(-5deg); }
+  .dc-band.b2 { background:rgba(8,28,150,.55); color:#9DB8FF; top:calc(128*var(--k)); transform:rotate(4deg); }
+  .dc-define { background:rgba(255,255,255,.6); border:calc(2*var(--k)) solid rgba(255,255,255,.9); }
+  .dc-def { background:linear-gradient(160deg,#1E98FF,#46C3FF); height:68%; border-radius:calc(22*var(--k)); display:flex; flex-direction:column; align-items:center; justify-content:center; color:rgba(255,255,255,.75); }
+  .dc-def b { font-size:calc(62*var(--k)); font-weight:800; letter-spacing:1px; line-height:1; }
+  .dc-def span { font-size:calc(30*var(--k)); font-weight:800; letter-spacing:.5px; margin-top:calc(6*var(--k)); opacity:.7; }
+  .dc-foot { text-align:center; color:#6B7690; font-weight:500; font-size:calc(25*var(--k)); padding-top:calc(13*var(--k)); }
+  .dear-join { display:block; width:100%; margin-top:calc(48*var(--u)); height:calc(80*var(--u)); border:0; border-radius:calc(16*var(--u)); background:#fff; color:#10192D; font:600 calc(27*var(--u)) 'Outfit',sans-serif; cursor:pointer; }
+  .dear-proof { display:flex; align-items:center; justify-content:center; gap:calc(28*var(--u)); margin-top:calc(38*var(--u)); }
+  .dp-av { display:flex; } .dp-av img { width:calc(52*var(--u)); height:calc(52*var(--u)); border-radius:50%; border:calc(3*var(--u)) solid #fff; object-fit:cover; margin-left:calc(-8*var(--u)); } .dp-av img:first-child { margin-left:0; }
+  .dp-t { font-size:calc(24*var(--u)); font-weight:500; line-height:1.25; color:#55627A; }
+
   /* ...and the same extra room below the banner, above "All builds from the community" */
   .nebuild-section .nebuild-heading { padding-top: 48px !important; }
   .trending-grid {
@@ -2801,6 +2840,7 @@
   .fb-success-title { font-size: 18px; font-weight: 700; color: #10192D; margin-bottom: 6px; }
   .fb-success-sub { font-size: 14px; color: #596378; line-height: 1.5; }
 </style>
+<link rel="stylesheet" href="desktop.css?v=57" media="(min-width:1024px)">
 </head>
 <body>
 <div class="phone">
@@ -3349,6 +3389,27 @@
 
 
   <img class="banner-img" src="https://ik.imagekit.io/424h6me27c/_s%20sd%20sd.png" style="width:100%;display:block;margin-top:32px;cursor:pointer;" alt="" onclick="openAuthModal()">
+  <section class="dear">
+    <svg class="dear-wave top" viewBox="0 0 750 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L750,0 L750,6 Q 731,13 712,6 T 675,6 T 637.5,6 T 600,6 T 562.5,6 T 525,6 T 487.5,6 T 450,6 T 412.5,6 T 375,6 T 337.5,6 T 300,6 T 262.5,6 T 225,6 T 187.5,6 T 150,6 T 112.5,6 T 75,6 T 37.5,6 T 0,6 Z" fill="#fff"/></svg>
+    <svg class="dear-hill" viewBox="0 0 750 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dhg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9CC57F"/><stop offset="1" stop-color="#5F9A45"/></linearGradient></defs><path d="M0,150 C120,90 230,70 330,110 C450,160 560,60 750,40 L750,220 L0,220 Z" fill="url(#dhg)"/><path d="M0,190 C140,150 300,170 420,150 C540,130 650,150 750,120 L750,220 L0,220 Z" fill="#74AD58" opacity=".9"/></svg>
+    <div class="dear-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="dear-in">
+      <div class="dear-head">
+        <div class="dear-copy">
+          <p class="dear-top">Your builds deserve <em>an audience</em></p>
+          <h2 class="dear-big">Get discovered, get feedback, and meet designers who ship.</h2>
+        </div>
+      </div>
+      <div class="dear-grid">
+        <div class="dear-card dc-vis"><div class="dc-dash"></div><div class="dc-t">High product<br>visibility</div><div class="dc-emo">👀<span>🏆</span><i>⭐</i></div></div>
+        <div class="dear-card dc-beyond"><span class="dc-pill p1">✦ AI process</span><span class="dc-pill p2">✦ skills</span><div class="dc-t">Show<br>beyond<br>design</div><span class="dc-pill p3">✦ roles</span><span class="dc-pill p4">✦ thinking</span></div>
+        <div class="dear-card dc-noticed"><div class="dc-n">Get noticed</div><div class="dc-band b1">Recruiters? · Founders? · Companies?</div><div class="dc-band b2">Companies? · Builders? · Recruiters?</div></div>
+        <div class="dear-card dc-define"><div class="dc-def"><b>DEFINE</b><span>THE NEW ERA</span></div><div class="dc-foot">Lead · Inspire · Support</div></div>
+      </div>
+      <div class="dear-cta"><button class="dear-join" onclick="openAuthModal()">Join now</button><div class="dear-proof"><div class="dp-av"><img src="avatars/rajat-subhra-das.webp" alt=""><img src="avatars/pravar-prasad.webp" alt=""><img src="avatars/satish-kumar.webp" alt=""></div><div class="dp-t">12+ builders already here</div></div></div>
+    </div>
+    <svg class="dear-wave bot" viewBox="0 0 750 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 L750,0 L750,6 Q 731,13 712,6 T 675,6 T 637.5,6 T 600,6 T 562.5,6 T 525,6 T 487.5,6 T 450,6 T 412.5,6 T 375,6 T 337.5,6 T 300,6 T 262.5,6 T 225,6 T 187.5,6 T 150,6 T 112.5,6 T 75,6 T 37.5,6 T 0,6 Z" fill="#fff"/></svg>
+  </section>
 
   <!-- New from the Community -->
   <div class="nebuild-section">
@@ -3825,15 +3886,26 @@
 
   function togglePostVideo(wrap) {
     const video = wrap.querySelector('.post-video');
-    const icon = wrap.querySelector('.post-play-overlay');
+    if (!video) return;
+    const now = Date.now();
+    if (wrap._tp && now - wrap._tp < 300) return;   // ignore a duplicate tap/click event fired for the same gesture
+    wrap._tp = now;
     if (video.paused) {
-      video.play();
-      icon.style.display = 'none';
+      video._userPaused = false;
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
     } else {
+      video._userPaused = true;       // the viewer chose to pause: don't let auto-play restart it
       video.pause();
-      icon.style.display = 'flex';
     }
   }
+  // keep the play icon in step with what the video is really doing
+  ['play', 'pause'].forEach(ev => document.addEventListener(ev, e => {
+    const v = e.target;
+    if (!v || !v.classList || !v.classList.contains('post-video')) return;
+    const icon = v.closest('.post-media-video') && v.closest('.post-media-video').querySelector('.post-play-overlay');
+    if (icon) icon.style.display = (ev === 'play') ? 'none' : 'flex';
+  }, true));
 
   function _applyVideoRatio(video) {
     const wrap = video.closest('.post-media-video');
@@ -3850,11 +3922,13 @@
       const video = entry.target;
       const icon = video.closest('.post-media-video').querySelector('.post-play-overlay');
       if (entry.isIntersecting) {
+        if (video._userPaused) return;          // paused by the viewer: leave it alone until it scrolls away
         video.muted = !_soundOn;
         video.play().then(() => { if (icon) icon.style.display = 'none'; }).catch(() => {
           if (!video.muted) { video.muted = true; _setSound(false, false); video.play().then(() => { if (icon) icon.style.display = 'none'; }).catch(() => {}); }
         });
       } else {
+        video._userPaused = false;              // scrolled away: next time it comes into view it auto-plays again
         video.pause();
         if (icon) icon.style.display = 'flex';
       }
@@ -6491,8 +6565,8 @@
     initAuth();
   });
 </script>
-<script src="home-live.js?v=67"></script>
+<script src="home-live.js?v=70"></script>
 <script src="track.js?v=3"></script>
-<script src="desk-notice.js?v=1"></script>
+<script src="desktop.js?v=9"></script>
 </body>
 </html>
